@@ -80,6 +80,10 @@ class Neo4jTransport(BoltTransport):
             self._tx = self._session.begin_transaction(timeout=timeout)
         return _Rows(self._tx.run(query, params))
 
+    @property
+    def in_transaction(self) -> bool:
+        return self._tx is not None
+
     def run_implicit(self, query: str, params: dict | None = None) -> list[neo4j.Record]:
         with self._driver.session(database=self._database, fetch_size=FETCH_SIZE) as session:
             return list(session.run(query, params))

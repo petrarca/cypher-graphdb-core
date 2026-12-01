@@ -5,7 +5,9 @@ A transport runs statements and hands back their rows; its row factory turns its
 ``autocommit`` on, every statement is its own transaction; with it off, statements join one
 explicit transaction until ``commit()`` or ``rollback()``. ``run_implicit`` runs a statement in
 an implicit transaction of its own, also while an explicit one is open (Memgraph requires that of
-DDL and settings).
+DDL, catalog queries and settings): it never joins, commits or ends the open one. It sees only
+committed state then, and a statement that needs the storage to itself (Memgraph's index DDL)
+cannot run beside it -- ``in_transaction`` tells a dialect so.
 """
 
 from __future__ import annotations
@@ -35,6 +37,11 @@ class BoltTransport(ABC):
 
     name: str
     autocommit: bool = False
+
+    @property
+    @abstractmethod
+    def in_transaction(self) -> bool:
+        """An explicit transaction is open: statements were run since the last commit or rollback, not in autocommit."""
 
     @abstractmethod
     def run(self, query: str, params: dict | None = None, timeout_s: float | None = None) -> Rows: ...

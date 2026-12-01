@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-01
+
+### Fixed
+- Memgraph through pymgclient, on a connection not in autocommit: `list_indexes()` and `indexed_properties()`
+  failed with `cannot change autocommit property while in a transaction` once any statement (a read
+  included) had run since the last commit. They now run on a short-lived connection of their own and leave
+  the open transaction as it is, as the Neo4j driver transport already did.
+
+### Added
+- `TransactionOpenError`: Memgraph's `create_property_index()` and `drop_index()` raise it while the
+  connection has a transaction open -- commit or roll back first. Memgraph cannot run index DDL inside a
+  transaction nor beside one; this replaces the same `InterfaceError` (pymgclient) or a
+  `Cannot get read only access to the storage` error after a delay (Neo4j driver transport).
+
 ## [0.9.0] - 2026-11-11
 
 ### Added

@@ -76,6 +76,15 @@ class QueryTimeoutError(QueryExecutionError):
     """
 
 
+class TransactionOpenError(RuntimeError):
+    """Raised for a statement that cannot run while the connection has a transaction open.
+
+    Memgraph creates and drops an index only with the storage to itself: not inside an explicit
+    transaction, nor beside one (``Cannot get read only access to the storage``). Commit or roll
+    back first -- on a connection not in autocommit, a read opens a transaction too.
+    """
+
+
 class PathLengthExceededError(Exception):
     """Raised, before it runs, for a query whose patterns can match more relationships than the caller allows.
 

@@ -2,6 +2,8 @@
 
 A DB-API connection: with ``autocommit`` on, the connection itself auto-commits (no BEGIN/COMMIT
 round trips per statement); with it off, statements join one transaction until ``commit()``.
+An implicit statement while that transaction is open runs on a short-lived connection of its own:
+pymgclient switches autocommit only between transactions.
 pymgclient cannot send a transaction timeout: a statement's timeout is not applied (the server's
 ``query.timeout`` holds). Values are turned into cypher-graphdb objects in one pass.
 """
@@ -46,14 +48,16 @@ class PymgclientTransport(BoltTransport):
 
     name = "pymgclient"
 
-    def __init__(self, connection: mgclient.Connection):
+    def __init__(self, connection: mgclient.Connection, connect_params: dict[str, Any] | None = None):
         self._conn = connection
+        self._connect_params = connect_params or {}  # for the connection an implicit statement runs on during a transaction
         self._warned_timeout = False
 
     @classmethod
     def open(cls, host: str, port: int, username: str, password: str) -> PymgclientTransport:
+        params = {"host": host, "port": port, "username": username, "password": password}
         try:
-            return cls(mgclient.connect(host=host, port=port, username=username, password=password))
+            return cls(mgclient.connect(**params), params)
         except mgclient.OperationalError as e:
             raise ConnectionError(str(e)) from e
 
@@ -73,17 +77,31 @@ class PymgclientTransport(BoltTransport):
         cursor.execute(query, params or {})
         return _Rows(cursor)
 
+    @property
+    def in_transaction(self) -> bool:
+        return self._conn.status == mgclient.CONN_STATUS_IN_TRANSACTION
+
     def run_implicit(self, query: str, params: dict | None = None) -> list[tuple]:
+        if self.in_transaction:
+            return self._run_aside(query, params)
         previous = self._conn.autocommit
         self._conn.autocommit = True
         try:
-            cursor = self._conn.cursor()
-            cursor.execute(query, params or {})
-            rows = cursor.fetchall()
-            cursor.close()
-            return rows
+            return _fetch_all(self._conn, query, params)
         finally:
             self._conn.autocommit = previous
+
+    def _run_aside(self, query: str, params: dict | None) -> list[tuple]:
+        """On a connection of its own, in autocommit: the open transaction stays as it is."""
+        try:
+            conn = mgclient.connect(**self._connect_params)
+        except mgclient.OperationalError as e:
+            raise ConnectionError(str(e)) from e
+        try:
+            conn.autocommit = True
+            return _fetch_all(conn, query, params)
+        finally:
+            conn.close()
 
     def commit(self) -> None:
         if not self._conn.autocommit:
@@ -102,6 +120,14 @@ class PymgclientTransport(BoltTransport):
             return tuple(_value(v, exec_stats, model_provider) for v in values)
 
         return row
+
+
+def _fetch_all(conn: mgclient.Connection, query: str, params: dict | None) -> list[tuple]:
+    cursor = conn.cursor()
+    cursor.execute(query, params or {})
+    rows = cursor.fetchall()
+    cursor.close()
+    return rows
 
 
 def _property(value: Any) -> Any:

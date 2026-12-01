@@ -14,6 +14,7 @@ from __future__ import annotations
 from loguru import logger
 
 from cypher_graphdb.backends.bolt.backend import BoltBackend
+from cypher_graphdb.exceptions import TransactionOpenError
 from cypher_graphdb.statistics import GraphObjectType, IndexInfo, IndexType
 
 
@@ -44,15 +45,24 @@ class MemgraphDB(BoltBackend):
         return graph_name == "memgraph"
 
     def create_property_index(self, label: str, *property_names: str) -> None:
-        """One index per property; a label index without properties."""
+        """One index per property; a label index without properties. ``TransactionOpenError`` while a transaction is open."""
         for prop in property_names or (None,):
-            self._run_implicit(f"CREATE INDEX ON :{label}({prop})" if prop else f"CREATE INDEX ON :{label}")
+            self._run_index_ddl(f"CREATE INDEX ON :{label}({prop})" if prop else f"CREATE INDEX ON :{label}")
         logger.debug("Property index(es) created for label '{}' in Memgraph", label)
 
     def drop_index(self, label: str, *property_names: str) -> None:
+        """Raises ``TransactionOpenError`` while a transaction is open."""
         for prop in property_names or (None,):
-            self._run_implicit(f"DROP INDEX ON :{label}({prop})" if prop else f"DROP INDEX ON :{label}")
+            self._run_index_ddl(f"DROP INDEX ON :{label}({prop})" if prop else f"DROP INDEX ON :{label}")
         logger.debug("Index(es) dropped for label '{}' in Memgraph", label)
+
+    def _run_index_ddl(self, statement: str) -> None:
+        """Index DDL needs the storage to itself: it fails inside a transaction and beside one, so it is refused first."""
+        if self._conn.in_transaction:
+            raise TransactionOpenError(
+                f"Memgraph cannot run '{statement}' while the connection has a transaction open: commit or roll back first"
+            )
+        self._run_implicit(statement)
 
     def list_indexes(self, include_internal: bool = False) -> list[IndexInfo]:  # noqa: ARG002 -- all of Memgraph's are user-created
         # SHOW INDEX INFO: (index type, label or edge type, property or properties or None, count)
