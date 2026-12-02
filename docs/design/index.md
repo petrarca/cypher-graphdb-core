@@ -8,9 +8,9 @@ status: stable
 
 # cypher-graphdb — design overview
 
-`cypher-graphdb` is a backend-agnostic Python library for Cypher graph
-databases. One API drives Apache AGE (a PostgreSQL extension), Memgraph and
-Neo4j (both over Bolt), with optional Pydantic typing on top and a CLI over the same surface.
+`cypher-graphdb` is a backend-agnostic Python library for graph databases that
+speak the Cypher® query language. One API drives Apache AGE (a PostgreSQL extension), Memgraph and
+Neo4j® (both over Bolt), with optional Pydantic typing on top and a CLI over the same surface.
 
 For *how to use* it, see the [usage guides](../usage/index.md).
 

@@ -1,8 +1,9 @@
 # cypher-graphdb
 
-One Python API for **Cypher graph databases** — Apache AGE (a PostgreSQL
-extension), Memgraph and Neo4j (both over Bolt) today, others behind the same seam. Plus optional
-Pydantic typing and an interactive CLI over the same surface.
+One Python API for graph databases that speak the **Cypher® query language** —
+Apache AGE (a PostgreSQL extension), Memgraph and Neo4j® (both over Bolt) today,
+others behind the same seam. Plus optional Pydantic typing and an interactive CLI
+over the same surface.
 
 Cypher is close to a standard; the databases that speak it are not. AGE keeps
 properties in a single `agtype` column and cannot bind parameters inside
@@ -253,7 +254,8 @@ Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) (and
 [`AGENTS.md`](AGENTS.md) if you use an AI coding assistant). Licensed under the
 Apache License 2.0 — see [`LICENSE.md`](LICENSE.md).
 
-Neo4j and Cypher are registered trademarks of Neo4j, Inc. Memgraph is a trademark
+Neo4j and Cypher are trademarks or registered trademarks of Neo4j, Inc. or its
+subsidiaries in the United States and/or other countries. Memgraph is a trademark
 of Memgraph Ltd. Apache AGE, Apache and the Apache feather logo are trademarks of
 The Apache Software Foundation. PostgreSQL is a registered trademark of the
 PostgreSQL Community Association of Canada. All other trademarks are the property
