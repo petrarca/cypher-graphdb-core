@@ -13,3 +13,20 @@ http://www.apache.org/licenses/LICENSE-2.0
 
 Under Section 4(d) of the License, this NOTICE file and the attribution notices
 it contains must be retained in any Derivative Works you distribute.
+
+---
+
+This product includes the openCypher grammar (src/cypher_graphdb/cypher/Cypher.g4)
+and the ANTLR parser generated from it (CypherLexer.py, CypherParser.py,
+CypherListener.py):
+
+  Copyright (c) 2015-2023 "Neo Technology,"
+  Network Engine for Objects in Lund AB [http://neotechnology.com]
+  Licensed under the Apache License, Version 2.0.
+  https://github.com/opencypher/openCypher
+
+  This work was created by the collective efforts of the openCypher community.
+  Cypher(R) is a registered trademark of Neo4j Inc.
+
+Third-party runtime dependencies are not bundled in this distribution; they are
+installed separately by the package manager under their own licenses.
