@@ -40,7 +40,7 @@ class IndexingMixin(_Host):
           serve a Cypher ``WHERE n.prop = ...`` lookup, which compiles to
           ``agtype_access_operator``; without the per-property btree indexes
           every such lookup is a sequential scan.
-        - **Neo4j, Memgraph, FalkorDB** create one index per property.
+        - **Neo4j and Memgraph** create one index per property.
 
         Args:
             label: Node label to index (e.g. "Method").

@@ -13,7 +13,7 @@ This file contains project-specific rules and conventions for AI coding assistan
 cypher-graphdb-core is the backend-agnostic Python library for working with Cypher-based graph databases. It provides:
 
 - **CypherGraphDB**: Facade class composing multiple mixins for graph operations
-- **Backend abstraction**: `CypherBackend` ABC with pluggable backends (AGE, Memgraph)
+- **Backend abstraction**: `CypherBackend` ABC with pluggable backends (AGE, Memgraph, Neo4j)
 - **cypher-graphdb**: Interactive REPL and non-interactive CLI for graph database operations
 - **Bulk operations**: `bulk_create_nodes`, `bulk_create_edges` for high-throughput writes
 - **Index management**: `create_property_index`, `drop_index`, `list_indexes` with backend capability detection
@@ -56,7 +56,9 @@ src/cypher_graphdb/
       agerowfactories.py     # Row factory for AGE agtype parsing
       agesearch.py           # Full-text search via PostgreSQL tsvector
       agtype.py              # agtype data type loader
+    bolt/                   # Shared Bolt base + transports (pymgclient, neo4j driver)
     memgraph/               # Memgraph backend
+    neo4j/                  # Neo4j backend
 
   cli/                      # cypher-graphdb interactive REPL and command system
     app.py                   # CypherGraphCLI main application
@@ -89,6 +91,7 @@ task check        # ruff check --fix
 task typecheck    # mypy
 task test         # pytest
 task audit        # uv audit (dependency CVE scan) -- PR gate, not part of fct
+task licenses     # license gate on runtime deps (no GPL/AGPL/unknown) -- CI step, not part of fct
 ```
 
 ## CLI Commands (cypher-graphdb)

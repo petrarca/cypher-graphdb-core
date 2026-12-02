@@ -62,7 +62,7 @@ class SchemaMixin(_Host):
         """Create the node labels and edge types that do not exist yet; return the ones created.
 
         Idempotent. A no-op on backends whose labels exist implicitly (Memgraph,
-        Neo4j, FalkorDB); on AGE it creates the missing label tables, which AGE
+        Neo4j); on AGE it creates the missing label tables, which AGE
         otherwise creates on the first write of a label -- needed before a
         label can be indexed.
 

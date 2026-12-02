@@ -43,7 +43,7 @@ CGDB_BACKEND=age \
 
 | Flag | Meaning |
 |---|---|
-| `-b, --backend` | `age` or `memgraph` |
+| `-b, --backend` | `age`, `memgraph` or `neo4j` |
 | `-c, --cinfo` | Connection string |
 | `-g, --graph` | Graph name |
 | `-e, --execute` | Run the given command(s) and exit |

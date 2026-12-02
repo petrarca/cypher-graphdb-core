@@ -1,13 +1,14 @@
 # cypher-graphdb
 
 One Python API for **Cypher graph databases** — Apache AGE (a PostgreSQL
-extension) and Memgraph (Bolt) today, others behind the same seam. Plus optional
+extension), Memgraph and Neo4j (both over Bolt) today, others behind the same seam. Plus optional
 Pydantic typing and an interactive CLI over the same surface.
 
 Cypher is close to a standard; the databases that speak it are not. AGE keeps
 properties in a single `agtype` column and cannot bind parameters inside
-`UNWIND`; Memgraph is a native graph store with per-property indexes and real
-streaming. `cypher-graphdb` absorbs those differences **without pretending they
+`UNWIND`; Memgraph and Neo4j are native graph stores with per-property indexes
+and real streaming, yet differ in index DDL, catalogs and how a graph is
+selected. `cypher-graphdb` absorbs those differences **without pretending they
 do not exist**.
 
 ## Why cypher-graphdb
@@ -39,8 +40,9 @@ do not exist**.
 
 ## Feature shortlist
 
-- **Backends** — `age` (Apache AGE on PostgreSQL) and `memgraph` (Bolt). Both
-  drivers ship as regular dependencies; there is no per-backend extra. Add
+- **Backends** — `age` (Apache AGE on PostgreSQL), `memgraph` and `neo4j`
+  (Bolt; Memgraph via pymgclient or the Neo4j driver). All drivers ship as
+  regular dependencies; there is no per-backend extra. Add
   another by implementing the `CypherBackend` ABC.
 - **Capability model** — `BackendCapability` covers property indexes, unique
   constraints, full-text and vector indexes, streaming, pagination, multiple
@@ -104,7 +106,7 @@ with CypherGraphDB(backend="memgraph", connect_url="bolt://localhost:7687") as d
         print(f"{name} works for {company}")
 ```
 
-Swap `backend="age"` and a `postgresql://` URL and the rest is unchanged. Note
+Swap in `backend="neo4j"`, or `backend="age"` with a `postgresql://` URL, and the rest is unchanged. Note
 that nothing commits implicitly — not `create_or_merge`, not leaving the `with`
 block.
 
@@ -154,13 +156,13 @@ and what each backend actually does with an index.
 Requires **Python 3.14+**.
 
 **Lean core, optional CLI.** The default install carries only what the library
-needs — both backend drivers included, so there is no per-backend extra. The
+needs — all backend drivers included, so there is no per-backend extra. The
 interactive CLI's dependencies (typer, rich, prompt_toolkit, art, lark) and
 Excel support (openpyxl) are opt-in. The core has no numpy and no terminal-UI stack.
 
 | Install | Adds | Use when |
 |---|---|---|
-| `cypher-graphdb` | core library, both backends | embedding the library in your own program |
+| `cypher-graphdb` | core library, all backends | embedding the library in your own program |
 | `cypher-graphdb[excel]` | openpyxl | you need Excel import/export |
 | `cypher-graphdb[cli]` | typer, rich, prompt_toolkit, art, lark (+ `[excel]`) | you want the `cypher-graphdb` command |
 | `cypher-graphdb[dev]` | cli + toolchain | development (implies `[cli]`) |
@@ -221,7 +223,7 @@ src/cypher_graphdb/
   backend.py            the CypherBackend ABC + BackendCapability
   cyphergraphdb/        the facade and its mixins (connection, batch, indexing,
                         schema, search, sql, streaming, pagination, criteria)
-  backends/             age/ and memgraph/ implementations
+  backends/             age/, memgraph/ and neo4j/, on a shared bolt/ base
   cypherquery/          the opt-in fluent query builder
   cypherbuilder.py      parameterized Cypher construction
   cypherparser.py       query parsing (drives read-only mode)
@@ -250,3 +252,10 @@ reference. Docstrings in the code are the API reference.
 Contributions welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) (and
 [`AGENTS.md`](AGENTS.md) if you use an AI coding assistant). Licensed under the
 Apache License 2.0 — see [`LICENSE.md`](LICENSE.md).
+
+Neo4j and Cypher are registered trademarks of Neo4j, Inc. Memgraph is a trademark
+of Memgraph Ltd. Apache AGE, Apache and the Apache feather logo are trademarks of
+The Apache Software Foundation. PostgreSQL is a registered trademark of the
+PostgreSQL Community Association of Canada. All other trademarks are the property
+of their respective owners. This project is not affiliated with or endorsed by
+any of them.

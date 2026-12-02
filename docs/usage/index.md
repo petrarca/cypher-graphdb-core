@@ -8,7 +8,7 @@ status: stable
 
 # Using cypher-graphdb
 
-How to talk to a Cypher graph database — Apache AGE or Memgraph — through one
+How to talk to a Cypher graph database — Apache AGE, Memgraph or Neo4j — through one
 API, and how to drive it from the CLI. For *why* it is built this way, see the
 [design docs](../design/index.md).
 

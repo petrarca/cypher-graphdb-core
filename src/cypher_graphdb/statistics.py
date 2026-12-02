@@ -170,7 +170,7 @@ class IndexType(StrEnum):
 class IndexInfo(BaseModel):
     """Backend-agnostic index metadata.
 
-    The fields mean the same on every backend (AGE, Memgraph, Neo4j, FalkorDB);
+    The fields mean the same on every backend (AGE, Memgraph, Neo4j);
     what a backend reports beyond them is kept, as reported, in ``details``.
 
     Attributes:

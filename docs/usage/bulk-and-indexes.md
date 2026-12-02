@@ -156,7 +156,7 @@ if ("ExternalCall", "symbol") not in db.indexed_properties():
   compiles to an `agtype_access_operator` expression; without the named
   properties every such lookup is a sequential scan. Calling
   `create_property_index("Component")` with no properties is close to useless.
-- **Memgraph, Neo4j, FalkorDB** create one index per property. (Neo4j created
+- **Memgraph and Neo4j** create one index per property. (Neo4j created
   one composite index over all of them up to 0.8.1; Neo4j plans a label scan for
   a lookup on one property of a composite index, so it served none.)
 

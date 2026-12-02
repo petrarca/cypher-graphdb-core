@@ -9,8 +9,8 @@ status: stable
 # cypher-graphdb — design overview
 
 `cypher-graphdb` is a backend-agnostic Python library for Cypher graph
-databases. One API drives Apache AGE (a PostgreSQL extension) and Memgraph
-(Bolt), with optional Pydantic typing on top and a CLI over the same surface.
+databases. One API drives Apache AGE (a PostgreSQL extension), Memgraph and
+Neo4j (both over Bolt), with optional Pydantic typing on top and a CLI over the same surface.
 
 For *how to use* it, see the [usage guides](../usage/index.md).
 
@@ -97,8 +97,10 @@ btree expression index per property — without the latter, `WHERE n.prop = …`
 compiles to `agtype_access_operator` and scans sequentially. Parameters cannot
 be bound inside `UNWIND`, so that path serializes inline literals.
 
-**Memgraph.** Native graph storage over Bolt, with per-property indexes,
-multiple labels per node, and native streaming.
+**Memgraph and Neo4j.** Native graph storage over Bolt, with per-property
+indexes, multiple labels per node, and native streaming. Both sit on a shared
+Bolt base (`backends/bolt/`) and differ as dialects: index DDL, catalog queries,
+and how a graph is selected (Neo4j: the graph name is the database).
 
 The asymmetry is why `BackendCapability` exists rather than a uniform interface.
 

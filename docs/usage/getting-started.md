@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Getting started with cypher-graphdb
-description: Install the library, start a backend, connect, and run your first queries against Apache AGE or Memgraph.
+description: Install the library, start a backend, connect, and run your first queries against Apache AGE, Memgraph or Neo4j.
 tags: [cypher-graphdb, getting-started, tutorial, install, connect]
 status: stable
 ---
@@ -12,7 +12,7 @@ From nothing to a working query, in four steps.
 
 ## 1. Install
 
-Requires **Python 3.14+**. Both backend drivers (`psycopg` for Apache AGE,
+Requires **Python 3.14+**. All backend drivers (`psycopg` for Apache AGE,
 pymgclient and the Neo4j Python driver for Memgraph and Neo4j) ship as regular dependencies — there is nothing extra
 to install per backend.
 
@@ -27,7 +27,7 @@ The distribution is `cypher-graphdb`; the import name is `cypher_graphdb`.
 
 | Extra | Adds | Use when |
 |---|---|---|
-| *(none)* | core library, both backends | embedding the library in your own program |
+| *(none)* | core library, all backends | embedding the library in your own program |
 | `[excel]` | openpyxl | you need Excel import/export (CSV/JSON/YAML need nothing) |
 | `[cli]` | typer, rich, prompt_toolkit, art, lark (+ `[excel]`) | you want [`cypher-graphdb`](cli.md) |
 
@@ -41,15 +41,17 @@ extra tells you which install you need.
 
 ## 2. Get a database running
 
-Either backend works. Memgraph is the quicker start:
+Any backend works. Memgraph or Neo4j is the quicker start:
 
 ```bash
 docker run -p 7687:7687 memgraph/memgraph
+# or
+docker run -p 7687:7687 -e NEO4J_AUTH=none neo4j
 ```
 
-For Apache AGE you need PostgreSQL with the AGE extension loaded; the repo ships
-compose files and matching `.env.age.example` / `.env.memgraph.example` files to
-copy to `.env`.
+For Apache AGE you need PostgreSQL with the AGE extension loaded (e.g. the
+`apache/age` image). The repo ships `.env.age.example` / `.env.memgraph.example`
+files to copy to `.env`.
 
 ## 3. Connect
 

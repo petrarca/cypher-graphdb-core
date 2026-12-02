@@ -291,8 +291,8 @@ class CypherBackend(abc.ABC):
     def create_labels(self, node_labels: Sequence[str] = (), edge_labels: Sequence[str] = ()) -> list[str]:
         """Create the node labels and edge types that do not exist yet; return the ones created.
 
-        A no-op on backends whose labels exist implicitly (Memgraph, Neo4j,
-        FalkorDB). AGE stores each label as a table, created on the first write
+        A no-op on backends whose labels exist implicitly (Memgraph,
+        Neo4j). AGE stores each label as a table, created on the first write
         of that label unless created ahead: a schema provisioned up front,
         indexes included, needs its labels first.
         """
@@ -450,7 +450,7 @@ class CypherBackend(abc.ABC):
           serve a Cypher ``WHERE n.prop = ...`` lookup, which compiles to
           ``agtype_access_operator``; without the per-property btree indexes
           every such lookup is a sequential scan.
-        - **Neo4j, Memgraph, FalkorDB** create one index per property.
+        - **Neo4j and Memgraph** create one index per property.
 
         Args:
             label: Node label to index (e.g. "Method").
