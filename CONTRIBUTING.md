@@ -115,7 +115,9 @@ Conventions:
 ## Pull Request Process
 
 1. Update the README.md and documentation with details of changes if applicable
-2. Run the linter and tests to ensure code quality: `task fct`
+2. Run the linter and tests to ensure code quality: `task fct`. If you add or change a
+   dependency, also run `task licenses`: strong-copyleft (GPL/AGPL) or unknown licenses
+   fail CI
 3. Submit a pull request with a clear description of the changes
 4. Address any feedback from code reviews
 

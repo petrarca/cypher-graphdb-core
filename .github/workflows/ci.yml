@@ -69,6 +69,10 @@ jobs:
       - name: Lint code
         run: .venv/bin/ruff check src tests
 
+      - name: License gate
+        # No strong-copyleft or unknown license among the runtime dependencies.
+        run: uv export --frozen --extra cli --no-hashes --no-header --no-annotate --no-emit-project | .venv/bin/python scripts/licenses-python.py
+
       - name: Type check
         run: .venv/bin/mypy src
 

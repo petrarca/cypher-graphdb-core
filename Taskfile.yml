@@ -98,6 +98,12 @@ tasks:
       # asserted separately by "Check lock file is up to date" in ci.yml.
       - uv audit --frozen --preview-features audit-command {{.CLI_ARGS}}
 
+  licenses:
+    desc: "License gate: fail on strong-copyleft or unknown licenses in the runtime deps (core + [cli])."
+    cmds:
+      # Only what users install: the locked core + [cli] (+ [excel]) set, no dev tooling.
+      - uv export --frozen --extra cli --no-hashes --no-header --no-annotate --no-emit-project | .venv/bin/python scripts/licenses-python.py
+
   verify:
     desc: "Read-only lint+format verification (no mutation). Used by release:check."
     cmds:
