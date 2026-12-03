@@ -208,7 +208,7 @@ Requires [`uv`](https://docs.astral.sh/uv/) and [`task`](https://taskfile.dev/);
 integration tests need Docker.
 
 ```bash
-task install           # venv + editable install
+task install           # re-lock + sync the venv (editable install)
 task fct               # format + check + typecheck + unit tests — the local loop
 task test:all          # unit + integration
 task run:cli           # run cypher-graphdb from the venv

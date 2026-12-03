@@ -82,7 +82,10 @@ cmd_verify() {
       done ;;
     docker)
       echo "Confirm the image(s) for $ver in GHCR (Packages tab of the repo/org)." ;;
-    *) err "unknown RELEASE_MODE '$RELEASE_MODE' (use: pypi | npm | docker)." ;;
+    github)
+      echo "Assets attached to the GitHub release $ver:"
+      gh release view "$ver" --json assets --jq '.assets[].name' 2>/dev/null || echo "  (no GitHub release $ver yet)" ;;
+    *) err "unknown RELEASE_MODE '$RELEASE_MODE' (use: pypi | npm | docker | github)." ;;
   esac
 }
 

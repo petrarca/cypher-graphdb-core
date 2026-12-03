@@ -3,27 +3,24 @@ version: "3"
 dotenv: [".env", "{{.HOME}}/.env"]
 
 tasks:
-  setup:
-    desc: "Create Python virtual environment with uv"
-    cmds:
-      - test -d .venv || uv venv
-
   install:
-    desc: "Install the package in editable mode"
+    desc: "Re-lock and sync the venv (editable package + dev/build extras) from the registry."
     cmds:
-      - uv pip install setuptools psycopg "antlr4-python3-runtime==4.11.1"
-      - uv pip install --no-build-isolation -e ".[dev,build]"
-    deps:
-      - setup
+      - uv lock --no-sources
+      - uv sync --no-sources --extra dev --extra build
+
+  sync:
+    desc: "Sync the venv from the committed uv.lock, no re-lock. Run after a git pull."
+    cmds:
+      - uv sync --locked --no-sources --extra dev --extra build
 
   upgrade:
-    desc: "Upgrade all deps to the latest allowed versions and reinstall. Commits uv.lock."
+    desc: "Upgrade all deps to the latest allowed versions and sync. Commits uv.lock."
     cmds:
       # antlr4-python3-runtime stays pinned (==4.11.1 in pyproject): the generated
       # parser in src/cypher_graphdb/cypher/ must match the runtime version.
       - uv lock --upgrade --no-sources
-      - uv pip install --upgrade setuptools psycopg "antlr4-python3-runtime==4.11.1"
-      - uv pip install --upgrade --no-build-isolation -e ".[dev,build]"
+      - uv sync --no-sources --extra dev --extra build
 
   clean:
     desc: "Clean the build files"
@@ -77,11 +74,6 @@ tasks:
     desc: "Lint code (alias for check)"
     cmds:
       - task: check
-
-  check:fix:
-    desc: "Check code and try to fix it"
-    cmds:
-      - .venv/bin/ruff check --fix src tests
 
   typecheck:
     desc: "Static type check with mypy (pydantic plugin)"
@@ -205,14 +197,11 @@ tasks:
       - pre-commit validate-config
 
   rebuild:all:
-    desc: "Clean, install, format/check/typecheck/test:all, build"
+    desc: "Clean, install, fct, build"
     cmds:
       - task: clean:all
       - task: install
-      - task: format
-      - task: check
-      - task: typecheck
-      - task: test:all
+      - task: fct
       - task: build
 
   ci:
@@ -259,9 +248,10 @@ tasks:
   #   It does NOT run integration tests (run `task test:integration` explicitly first --
   #   it needs live Memgraph + AGE).
   # - HEAD must already be pushed to origin/main before tagging (release:check enforces it).
-  # - scripts/release.sh and scripts/verify.sh are copied UNCHANGED from the handbook
-  #   (engineering-handbook/templates/scripts). All per-repo values live in
-  #   scripts/release.config.sh. Re-copy the two scripts to take shared updates.
+  # - scripts/release.sh is copied UNCHANGED from the handbook
+  #   (engineering-handbook/templates/scripts); per-repo values live in
+  #   scripts/release.config.sh. Re-copy it to take shared updates.
+  #   scripts/verify.sh is repo-owned: started from the template, with this repo's checks.
   # ---------------------------------------------------------------------------
   release:check:
     desc: "Preflight release checks (on main, clean, synced, lint+format+lock verified). No side effects."

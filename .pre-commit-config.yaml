@@ -15,10 +15,28 @@ repos:
   - repo: local
     hooks:
       # -------------------------------
+      # Guards (always run)
+      # -------------------------------
+      - id: block-env-files
+        name: "Block .env files (secrets guard)"
+        entry: ./scripts/block-env-files.sh
+        language: script
+        pass_filenames: false
+        always_run: true
+
+      - id: uv-lock-check
+        name: "uv.lock is up to date"
+        entry: uv lock --no-sources --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+        stages: [pre-commit, pre-push]
+
+      # -------------------------------
       # Pre-commit (fast) hooks
       # -------------------------------
       - id: pre-commit
-        name: "format+check+tests (quick)"
+        name: "format+check+typecheck+tests (quick)"
         entry: bash -c 'task fct'
         language: system
         pass_filenames: false
@@ -29,7 +47,7 @@ repos:
       # Pre-push (deeper) hooks
       # -------------------------------
       - id: pre-push
-        name: "pre-push: ruff+pytest full"
+        name: "pre-push: format+check+typecheck+tests"
         entry: bash -c 'task fct'
         language: system
         pass_filenames: false

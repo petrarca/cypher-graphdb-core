@@ -85,6 +85,8 @@ src/cypher_graphdb/
 ## Build & Test
 
 ```bash
+task install      # Re-lock + sync the venv (editable, dev+build extras)
+task sync         # Sync the venv from the committed uv.lock (after a git pull)
 task fct          # Format + check + typecheck + test (always run before committing)
 task format       # ruff format
 task check        # ruff check --fix
@@ -259,7 +261,7 @@ See `docs/design/model-provider-isolation.md`.
 
 All backends implement `CypherBackend`. Methods are either abstract (required) or opt-in (default raises `NotImplementedError`):
 
-**Abstract (required):** `connect`, `disconnect`, `execute_cypher`, `create_graph`, `drop_graph`, `graphs`, `labels`, `commit`, `rollback`
+**Abstract (required):** `connect`, `disconnect`, `execute_cypher`, `execute_cypher_stream`, `create_graph`, `drop_graph`, `graph_exists`, `graphs`, `labels`, `fulltext_search`, `commit`, `rollback`
 
 **Opt-in (check with `has_capability`):**
 - `create_property_index`, `drop_index`, `list_indexes` -- requires `BackendCapability.PROPERTY_INDEX`
@@ -274,7 +276,7 @@ if cdb.has_capability(BackendCapability.PROPERTY_INDEX):
     cdb.create_property_index("Label", "prop1", "prop2")
 ```
 
-Capabilities: `LABEL_FUNCTION`, `SUPPORT_MULTIPLE_LABELS`, `STREAMING_SUPPORT`, `PROPERTY_INDEX`, `UNIQUE_CONSTRAINT`, `FULLTEXT_INDEX`, `VECTOR_INDEX`
+Capabilities: `LABEL_FUNCTION`, `SUPPORT_MULTIPLE_LABELS`, `STREAMING_SUPPORT`, `PAGINATION_SUPPORT`, `EXACT_COUNT`, `PROPERTY_INDEX`, `UNIQUE_CONSTRAINT`, `FULLTEXT_INDEX`, `VECTOR_INDEX`, `BULK_DELETE`
 
 ### AGE Backend Specifics
 
@@ -300,16 +302,14 @@ pulls in `[excel]`.
 
 **Invariant: `import cypher_graphdb` must not import any of them.** A regression
 here is invisible locally (an editable dev install always has them) and only
-breaks a published core-only install. Check with:
-
-```python
-import sys; before = set(sys.modules); import cypher_graphdb
-assert not {"rich", "typer", "prompt_toolkit", "art"} & {m.split(".")[0] for m in set(sys.modules) - before}
-```
+breaks a published core-only install. It is enforced by `tests/unit/test_layering.py`
+(part of `task test`): an import-linter contract in `pyproject.toml` lists every core
+unit, deferred imports included. A new top-level module must be added there, as core
+or as a CLI entry point, or the test fails.
 
 Rules:
 
-- `cli/` may import CLI packages freely; nothing outside `cli/` and `args.py` may.
+- `cli/` may import CLI packages freely; nothing outside `cli/`, `args.py` and `main.py` may.
 - `tools/` (tabular import/export) re-exports the openpyxl-backed symbols
   lazily, so CSV/JSON/YAML work without `[excel]`. Resolve formats through
   `format_provider` rather than importing importer/exporter classes directly.
