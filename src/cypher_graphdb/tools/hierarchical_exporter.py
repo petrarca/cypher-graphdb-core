@@ -277,9 +277,7 @@ class HierarchicalExporter(FileExporter):
 
         return lookup
 
-    def _find_relations_for_node(
-        self, node: Any, edges_by_label: dict[str, list[Any]], node_lookup: dict[str, Any]
-    ) -> list[dict[str, Any]]:
+    def _find_relations_for_node(self, node: Any, edges_by_label: dict[str, list[Any]], node_lookup: dict[str, Any]) -> list[dict[str, Any]]:
         """Find all relations that originate from this node.
 
         Args:
@@ -318,9 +316,7 @@ class HierarchicalExporter(FileExporter):
 
         return relations
 
-    def _find_standalone_relations(
-        self, edges_by_label: dict[str, list[Any]], node_lookup: dict[str, Any]
-    ) -> dict[str, list[dict[str, Any]]]:
+    def _find_standalone_relations(self, edges_by_label: dict[str, list[Any]], node_lookup: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
         """Find relations that couldn't be attached to specific nodes.
 
         Args:
@@ -393,9 +389,7 @@ class HierarchicalExporter(FileExporter):
         result["target_label"] = target_dict.get("label_") or "Entity"
 
         # Add edge properties (exclude internal fields)
-        edge_props = {
-            k: v for k, v in edge_dict.items() if k not in {"start_gid_", "end_gid_", "label_", "start_id_", "end_id_", "gid_"}
-        }
+        edge_props = {k: v for k, v in edge_dict.items() if k not in {"start_gid_", "end_gid_", "label_", "start_id_", "end_id_", "gid_"}}
         result.update(edge_props)
 
         # Don't include target node properties - target node data is exported separately
@@ -482,9 +476,7 @@ class HierarchicalExporter(FileExporter):
             True if label is an edge type, False otherwise.
         """
         # Edge labels often start with underscore or are all caps
-        return (
-            label.startswith("_") or label.isupper() or label.endswith("_BY") or label.endswith("_TO") or label.endswith("_FROM")
-        )
+        return label.startswith("_") or label.isupper() or label.endswith("_BY") or label.endswith("_TO") or label.endswith("_FROM")
 
     def _determine_format(self, filepath: str) -> str:
         """Determine export format from file path or options.

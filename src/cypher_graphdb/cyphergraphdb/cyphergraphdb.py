@@ -105,9 +105,7 @@ def _resolve_cypher_input(
     return cypher, builder_params if builder_params else None
 
 
-class CypherGraphDB(
-    ConnectionMixin, BatchMixin, IndexingMixin, SchemaMixin, SearchMixin, SqlMixin, StreamMixin, PaginationMixin, ExpandMixin
-):
+class CypherGraphDB(ConnectionMixin, BatchMixin, IndexingMixin, SchemaMixin, SearchMixin, SqlMixin, StreamMixin, PaginationMixin, ExpandMixin):
     """Primary client for connecting to and managing Cypher-based graph databases.
 
     CypherGraphDB provides a high-level interface for graph database operations
@@ -192,7 +190,7 @@ class CypherGraphDB(
         # Try to get backend from settings
         settings_backend = self.get_settings().backend
         if settings_backend:
-            logger.debug(f"Using backend from settings: {settings_backend}")
+            logger.debug("Using backend from settings: {}", settings_backend)
             return backend_provider.check_and_resolve(settings_backend, True)
 
         # No backend available - raise error with helpful message
@@ -228,7 +226,7 @@ class CypherGraphDB(
 
         # Log current settings values for debugging
         settings = self.get_settings()
-        logger.debug(f"Current settings: backend={settings.backend} cinfo={settings.cinfo_sanitized} graph={settings.graph}")
+        logger.debug("Current settings: backend={} cinfo={} graph={}", settings.backend, settings.cinfo_sanitized, settings.graph)
 
         # Auto-connect if connection parameters are provided
         self._auto_connect_if_params(connect_url, connect_params)
@@ -1033,7 +1031,7 @@ class CypherGraphDB(
         """
         assert self._backend
 
-        logger.debug(f"Execute cypher with stats {unnest_result=}, {fetch_one=}: \n{cypher_cmd}")
+        logger.debug("Execute cypher with stats unnest_result={!r}, fetch_one={!r}: \n{}", unnest_result, fetch_one, cypher_cmd)
 
         cypher_cmd, params = _resolve_cypher_input(cypher_cmd, params)
 
@@ -1303,9 +1301,7 @@ class CypherGraphDB(
                 raise QueryTimeoutError(str(e)) from e
             raise QueryExecutionError(str(e)) from e
 
-    def _execute_on_backend(
-        self, parsed_query: ParsedCypherQuery, fetch_one: bool = False, raw_data: bool = False, params: dict | None = None
-    ):
+    def _execute_on_backend(self, parsed_query: ParsedCypherQuery, fetch_one: bool = False, raw_data: bool = False, params: dict | None = None):
         """Run a parsed query on the backend, its failures normalized (``_backend_errors``)."""
         with self._backend_errors():
             return self._backend.execute_cypher(parsed_query, fetch_one=fetch_one, raw_data=raw_data, params=params)
@@ -1388,8 +1384,11 @@ class CypherGraphDB(
                 else:
                     # Multiple matches - ambiguous, cannot resolve to single edge
                     logger.warning(
-                        f"Found {len(result)} edges of type '{obj.label_}' between "
-                        f"nodes {obj.start_id_} and {obj.end_id_}. Cannot resolve unique edge ID."
+                        "Found {} edges of type '{}' between nodes {} and {}. Cannot resolve unique edge ID.",
+                        len(result),
+                        obj.label_,
+                        obj.start_id_,
+                        obj.end_id_,
                     )
             # If None (0 matches) or list (>1 matches), don't resolve - not found or ambiguous
 

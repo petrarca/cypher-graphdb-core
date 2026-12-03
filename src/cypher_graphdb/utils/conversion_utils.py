@@ -236,7 +236,7 @@ def _try_custom_encoder(value, encoder, context):
         return None
     try:
         return encoder(value, context)
-    except Exception:
+    except Exception:  # noqa: BLE001 - a caller-supplied encoder may raise anything; fall back
         return None
 
 

@@ -17,9 +17,7 @@ class ExportGraphCommand(BaseCommand):
     command_name = "export_graph"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "export_graph", tokens=["export", "export graph"], position=CommandPosition.LAST
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("export_graph", tokens=["export", "export graph"], position=CommandPosition.LAST)
 
     def execute(self, parsed_cmd: PromptParserCmd) -> bool:
         """Execute the export graph command.

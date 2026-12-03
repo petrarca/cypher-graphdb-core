@@ -46,8 +46,7 @@ class SqlCommand(BaseCommand):
                 render_kwargs = {"col_headers": query_result.sql_statistics.col_names, "col_style": "green"}
             else:
                 render_kwargs = {"col_style": "green"}
-        # pylint: disable=W0718
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - CLI boundary: show the error, stay in the REPL
             rich.print(e)
             return False
 

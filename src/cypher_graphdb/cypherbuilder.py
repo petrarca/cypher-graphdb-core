@@ -157,12 +157,7 @@ class CypherBuilder:
         """
         props_fragment, params = _props_to_params(properties)
         prop_clause = f" {props_fragment}" if properties else ""
-        query = (
-            f"MATCH (s) WHERE id(s) = {start_id} "
-            f"MATCH (t) WHERE id(t) = {end_id} "
-            f"CREATE (s)-[e:{label}{prop_clause}]->(t) "
-            f"RETURN id(e)"
-        )
+        query = f"MATCH (s) WHERE id(s) = {start_id} MATCH (t) WHERE id(t) = {end_id} CREATE (s)-[e:{label}{prop_clause}]->(t) RETURN id(e)"
         return query, params
 
     @classmethod

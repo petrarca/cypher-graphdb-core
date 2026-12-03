@@ -16,9 +16,7 @@ class FetchNodesCommand(BaseCommand):
     command_name = "fetch_nodes"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "fetch_nodes", tokens=["fetch nodes"], object_type=GraphObjectType.NODE
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("fetch_nodes", tokens=["fetch nodes"], object_type=GraphObjectType.NODE)
     completion = "label_props"
 
     def __init__(self, runtime: CLIRuntime):

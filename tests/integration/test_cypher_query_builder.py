@@ -43,13 +43,7 @@ class TestBuilderExecute:
 
     @pytest.mark.parametrize("db_with_products", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
     def test_where_in_list(self, db_with_products):
-        q = (
-            db_with_products.query()
-            .match("(p:Product)")
-            .where_in("p.name", ["Widget", "Gizmo"])
-            .return_("p.name")
-            .order_by("p.name")
-        )
+        q = db_with_products.query().match("(p:Product)").where_in("p.name", ["Widget", "Gizmo"]).return_("p.name").order_by("p.name")
         result = db_with_products.execute(q)
         names = [row[0] for row in result]
         assert names == ["Gizmo", "Widget"]
@@ -77,13 +71,7 @@ class TestBuilderExecute:
     @pytest.mark.parametrize("db_with_products", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
     def test_named_param_helper(self, db_with_products):
         threshold = param("threshold", 150)
-        q = (
-            db_with_products.query()
-            .match("(p:Product)")
-            .where("p.price >= $threshold", threshold=threshold)
-            .return_("p.name")
-            .order_by("p.name")
-        )
+        q = db_with_products.query().match("(p:Product)").where("p.price >= $threshold", threshold=threshold).return_("p.name").order_by("p.name")
         result = db_with_products.execute(q)
         names = [row[0] for row in result]
         assert names == ["Gadget", "Gizmo"]

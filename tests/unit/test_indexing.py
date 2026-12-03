@@ -326,9 +326,7 @@ class TestAGEIndexKind:
     def test_edge_table_index_is_an_edge_index(self):
         from cypher_graphdb.backends.age.agegraphdb import AGEGraphDB
 
-        info = AGEGraphDB._parse_index_def(
-            "CALLS", "calls_idx", 'CREATE INDEX calls_idx ON g."CALLS" USING btree (start_id)', "e"
-        )
+        info = AGEGraphDB._parse_index_def("CALLS", "calls_idx", 'CREATE INDEX calls_idx ON g."CALLS" USING btree (start_id)', "e")
         assert info.object_type == GraphObjectType.EDGE
         assert info.details["method"] == "btree"
         assert info.details["table"] == "CALLS"

@@ -145,9 +145,7 @@ def _edge(rel: graph.Relationship, model_provider: ModelProvider | None) -> Grap
     assert rel.start_node is not None and rel.end_node is not None
     start_id, end_id = _id(rel.start_node.element_id), _id(rel.end_node.element_id)
     if model_provider is not None:
-        return model_provider.create_edge(
-            label=rel.type, start_id=start_id, end_id=end_id, props=_properties(rel), id_=_id(rel.element_id)
-        )
+        return model_provider.create_edge(label=rel.type, start_id=start_id, end_id=end_id, props=_properties(rel), id_=_id(rel.element_id))
     return GraphEdge(id_=_id(rel.element_id), label_=rel.type, start_id_=start_id, end_id_=end_id, properties_=_properties(rel))
 
 

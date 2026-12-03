@@ -32,7 +32,7 @@ def main(show_banner: bool = True) -> None:
             cli_app.run_catched()
         else:
             cli_app.run()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - top-level CLI boundary: log and exit non-zero
         logger.error("CLI application failed: {}", e)
         sys.exit(1)
 

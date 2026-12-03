@@ -52,9 +52,7 @@ def test_optional_match():
 def test_clause_order_is_canonical():
     q = CypherQuery().match("(n)").where_eq("n.x", 1).return_("n").order_by("n.y").limit(10)
     cypher, _ = q.build()
-    assert (
-        cypher.index("MATCH") < cypher.index("WHERE") < cypher.index("RETURN") < cypher.index("ORDER BY") < cypher.index("LIMIT")
-    )
+    assert cypher.index("MATCH") < cypher.index("WHERE") < cypher.index("RETURN") < cypher.index("ORDER BY") < cypher.index("LIMIT")
 
 
 def test_return_distinct():

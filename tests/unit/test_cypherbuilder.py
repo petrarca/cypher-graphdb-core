@@ -92,9 +92,7 @@ def test_merge_node_by_id():
 
 class TestMergeNodeByKeys:
     def test_single_merge_key(self):
-        query, params = CypherBuilder.merge_node_by_keys(
-            "Product", ["sku"], {"sku": "ABC-123", "title": "Widget", "status": "active"}
-        )
+        query, params = CypherBuilder.merge_node_by_keys("Product", ["sku"], {"sku": "ABC-123", "title": "Widget", "status": "active"})
         assert "MERGE (n:Product {sku: $mk_sku})" in query
         assert "n.title = $p_title" in query
         assert "n.status = $p_status" in query
@@ -110,9 +108,7 @@ class TestMergeNodeByKeys:
         assert "n.data = $p_data" in query
 
     def test_multiple_merge_keys(self):
-        query, params = CypherBuilder.merge_node_by_keys(
-            "Config", ["env", "key"], {"env": "prod", "key": "timeout", "value": "30"}
-        )
+        query, params = CypherBuilder.merge_node_by_keys("Config", ["env", "key"], {"env": "prod", "key": "timeout", "value": "30"})
         assert "$mk_env" in query
         assert "$mk_key" in query
         assert "n.value = $p_value" in query

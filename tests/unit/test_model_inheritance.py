@@ -15,9 +15,7 @@ class TestRelationInheritance:
         class Product(GraphNode):
             name: str
 
-        Product = mp.relation(
-            rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories"
-        )(Product)
+        Product = mp.relation(rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories")(Product)
 
         # Inherited class
         @mp.node(label="Product")
@@ -39,18 +37,16 @@ class TestRelationInheritance:
         class Product(GraphNode):
             name: str
 
-        Product = mp.relation(
-            rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories"
-        )(Product)
+        Product = mp.relation(rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories")(Product)
 
         # Manual class (no inheritance)
         @mp.node(label="Product", inherit_relations=False)
         class ManualProduct(GraphNode):
             name: str
 
-        ManualProduct = mp.relation(
-            rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories"
-        )(ManualProduct)
+        ManualProduct = mp.relation(rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories")(
+            ManualProduct
+        )
 
         # Get relations
         product_rel = Product.graph_info_.relations[0]
@@ -114,9 +110,7 @@ class TestRelationInheritance:
         class Product(GraphNode):
             name: str
 
-        Product = mp.relation(
-            rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories"
-        )(Product)
+        Product = mp.relation(rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories")(Product)
 
         # Inherited class
         @mp.node(label="Product")
@@ -128,9 +122,9 @@ class TestRelationInheritance:
         class ManualProduct(GraphNode):
             name: str
 
-        ManualProduct = mp.relation(
-            rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories"
-        )(ManualProduct)
+        ManualProduct = mp.relation(rel_type="HAS_CATEGORY", to_type="Category", cardinality="ONE_TO_MANY", description="Product has categories")(
+            ManualProduct
+        )
 
         # Register models
         mp.register(Product)
@@ -152,16 +146,8 @@ class TestRelationInheritance:
         # Relations should have same structure
         if product_relations and techproduct_relations and manualproduct_relations:
             # Use correct key names (rel_type_name and to_type_name)
-            assert (
-                product_relations[0]["rel_type_name"]
-                == techproduct_relations[0]["rel_type_name"]
-                == manualproduct_relations[0]["rel_type_name"]
-            )
-            assert (
-                product_relations[0]["to_type_name"]
-                == techproduct_relations[0]["to_type_name"]
-                == manualproduct_relations[0]["to_type_name"]
-            )
+            assert product_relations[0]["rel_type_name"] == techproduct_relations[0]["rel_type_name"] == manualproduct_relations[0]["rel_type_name"]
+            assert product_relations[0]["to_type_name"] == techproduct_relations[0]["to_type_name"] == manualproduct_relations[0]["to_type_name"]
 
     def test_an_undecorated_base_is_no_parent(self, mp):
         """A node inheriting from an undecorated (abstract) base names no parent -- the base has no label of its own."""

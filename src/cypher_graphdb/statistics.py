@@ -205,11 +205,7 @@ class IndexInfo(BaseModel):
         every backend (Neo4j plans a label scan), and a GIN or label index
         serves no property equality at all.
         """
-        if (
-            self.index_type not in (IndexType.PROPERTY, IndexType.UNIQUE)
-            or not self.property_names
-            or len(self.property_names) != 1
-        ):
+        if self.index_type not in (IndexType.PROPERTY, IndexType.UNIQUE) or not self.property_names or len(self.property_names) != 1:
             return None
         return self.property_names[0]
 

@@ -27,7 +27,7 @@ class SqlMixin(_Host):
         """Execute a raw SQL command and return results, with optional unnesting."""
         assert self._backend
 
-        logger.debug(f"Execute SQL {unnest_result=}, {fetch_one=}): \n{sql_str}")
+        logger.debug("Execute SQL unnest_result={!r}, fetch_one={!r}): \n{}", unnest_result, fetch_one, sql_str)
         result = self._execute_sql(sql_str, fetch_one, raw_data)
 
         return utils.unnest_result(result, unnest_result)
@@ -72,7 +72,7 @@ class SqlMixin(_Host):
         """
         assert self._backend
 
-        logger.debug(f"Execute SQL with stats {unnest_result=}, {fetch_one=}: \n{sql_str}")
+        logger.debug("Execute SQL with stats unnest_result={!r}, fetch_one={!r}: \n{}", unnest_result, fetch_one, sql_str)
 
         # Execute the SQL query and get statistics
         result, exec_stats, sql_stats = self._backend.execute_sql(sql_str, fetch_one=fetch_one, raw_data=raw_data)

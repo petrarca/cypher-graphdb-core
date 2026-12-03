@@ -42,9 +42,7 @@ class TestCypherSqlTaggedDollarQuote:
     def test_dollar_dollar_in_cypher_value_does_not_break_sql(self):
         # Simulate a Cypher query that contains $$ in an inline literal value
         # (as produced by bulk_create_nodes when a symbol contains $$).
-        cypher_with_dollars = (
-            'UNWIND [{symbol: "fld:pkg.Cls$$inner.field", name: "field"}] AS props CREATE (n:Field) SET n = props'
-        )
+        cypher_with_dollars = 'UNWIND [{symbol: "fld:pkg.Cls$$inner.field", name: "field"}] AS props CREATE (n:Field) SET n = props'
         parsed = _make_parsed(cypher_with_dollars)
         sql_obj, _ = SQLBuilder.create_cypher_sql("codegraph", parsed)
         sql_str = sql_obj.as_string(None)
@@ -95,9 +93,7 @@ class TestGraphidLookupCompositeKey:
         assert ") IN (" not in s
 
     def test_filtered_composite_is_one_any_condition_per_prop(self):
-        sql_obj = SQLBuilder.lookup_node_graphids_filtered_sql(
-            "g", "Fn", ("qualified_name", "source_key"), {("a", "s1"), ("b", "s1")}
-        )
+        sql_obj = SQLBuilder.lookup_node_graphids_filtered_sql("g", "Fn", ("qualified_name", "source_key"), {("a", "s1"), ("b", "s1")})
         s = sql_obj.as_string(None)
         assert " OR " not in s
         assert s.count("OPERATOR(ag_catalog.=) ANY (ARRAY[") == 2

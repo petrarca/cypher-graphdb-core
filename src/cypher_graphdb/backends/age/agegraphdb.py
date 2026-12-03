@@ -365,23 +365,19 @@ class AGEGraphDB(CypherBackend):
 
     def _run_page_stmt(self, execute_sql, params_json: str, exec_stats: ExecStatistics, raw_data: bool) -> list:
         """Execute a prepared page statement and return rows."""
-        with self._fetch_cursor(
-            row_factory=age_row_factory(exec_stats, self._model_provider) if not raw_data else None
-        ) as cursor:
+        with self._fetch_cursor(row_factory=age_row_factory(exec_stats, self._model_provider) if not raw_data else None) as cursor:
             rows = cursor.execute(execute_sql, (params_json,)).fetchall()
         if self.autocommit:
             self._conn.commit()
         return rows
 
-    def _recover_and_rerun_page(
-        self, page_sql, cache_key: str, params_json: str, exec_stats: ExecStatistics, raw_data: bool
-    ) -> list:
+    def _recover_and_rerun_page(self, page_sql, cache_key: str, params_json: str, exec_stats: ExecStatistics, raw_data: bool) -> list:
         """Handle dropped prepared statement for page query (mirrors _execute_prepared recovery)."""
         logger.debug("Page prepared statement gone from server, re-preparing (key={})", cache_key)
         self._prepared_statements.clear()
         try:
             self._conn.rollback()
-        except Exception:
+        except psycopg.Error:
             with contextlib.suppress(Exception):
                 self._conn.close()
             self._connection = None
@@ -426,7 +422,7 @@ class AGEGraphDB(CypherBackend):
         self._prepared_statements.clear()
         try:
             self._conn.rollback()
-        except Exception:
+        except psycopg.Error:
             with contextlib.suppress(Exception):
                 self._conn.close()
             self._connection = None
@@ -545,7 +541,7 @@ class AGEGraphDB(CypherBackend):
             self._prepared_statements.clear()
             try:
                 self._conn.rollback()
-            except Exception:
+            except psycopg.Error:
                 # Rollback failed -- connection is dead (sub-case B).
                 # Close the broken connection so _require_connection() reconnects.
                 with contextlib.suppress(Exception):
@@ -574,9 +570,7 @@ class AGEGraphDB(CypherBackend):
 
     def _run_prepared(self, execute_sql, params_json, cypher_sql, exec_stats, fetch_one, raw_data):
         """Execute a prepared statement and return (result, sql_stats)."""
-        with self._fetch_cursor(
-            row_factory=age_row_factory(exec_stats, self._model_provider) if not raw_data else None
-        ) as exec_cursor:
+        with self._fetch_cursor(row_factory=age_row_factory(exec_stats, self._model_provider) if not raw_data else None) as exec_cursor:
             exec_cursor.execute(execute_sql, (params_json,))
 
             if fetch_one:
@@ -631,9 +625,7 @@ class AGEGraphDB(CypherBackend):
         """
         raise NotImplementedError("AGE backend does not support native streaming. Use StreamMixin for fallback.")
 
-    def fulltext_search(
-        self, cypher_query: ParsedCypherQuery, fts_query: str, language: str | None = None
-    ) -> tuple[TabularResult, ExecStatistics]:
+    def fulltext_search(self, cypher_query: ParsedCypherQuery, fts_query: str, language: str | None = None) -> tuple[TabularResult, ExecStatistics]:
         """Perform full-text search on graph data.
 
         Args:
@@ -1041,9 +1033,7 @@ class AGEGraphDB(CypherBackend):
     ) -> int:
         """Delete edges between matched endpoint pairs via direct SQL (no Cypher MATCH ... DELETE)."""
         self._require_connection()
-        return self._get_bulk_writer().bulk_delete_edges(
-            label, edges, src_label, dst_label, src_ref_prop, dst_ref_prop, batch_size
-        )
+        return self._get_bulk_writer().bulk_delete_edges(label, edges, src_label, dst_label, src_ref_prop, dst_ref_prop, batch_size)
 
     def bulk_update_nodes(self, label: str, rows: list[dict], ref_prop: str | Sequence[str] = "id", batch_size: int = 500) -> int:
         """Set properties on matched nodes via Cypher UNWIND over inline literals.
@@ -1080,9 +1070,7 @@ class AGEGraphDB(CypherBackend):
     ) -> int:
         """Delete orphan nodes (no edge of edge_label) via direct SQL anti-join (``batch_size``: committed batches)."""
         self._require_connection()
-        return self._get_bulk_writer().bulk_delete_orphans(
-            label, edge_label, incoming=incoming, filters=filters, batch_size=batch_size
-        )
+        return self._get_bulk_writer().bulk_delete_orphans(label, edge_label, incoming=incoming, filters=filters, batch_size=batch_size)
 
     # ── Bulk write operations ─────────────────────────────────────────────
 
@@ -1149,9 +1137,7 @@ class AGEGraphDB(CypherBackend):
             return 0
 
         if self.direct_bulk_insert and src_label and dst_label:
-            return self._get_bulk_writer().bulk_insert_edges(
-                label, edges, src_label, dst_label, src_ref_prop, dst_ref_prop, batch_size
-            )
+            return self._get_bulk_writer().bulk_insert_edges(label, edges, src_label, dst_label, src_ref_prop, dst_ref_prop, batch_size)
 
         # Cypher UNWIND fallback (direct_bulk_insert disabled).
         src_pat = edge_match_pattern("a", src_label, as_ref_props(src_ref_prop), "src")
@@ -1276,7 +1262,7 @@ class AGEGraphDB(CypherBackend):
             self._connection = self._connect_with_retry()
             logger.debug("Successfully connected to PostgreSQL/AGE")
         except Exception as e:
-            logger.error(f"Failed to connect to PostgreSQL/AGE: {e}")
+            logger.error("Failed to connect to PostgreSQL/AGE: {}", e)
             self._connection = None
             raise
 
@@ -1302,9 +1288,7 @@ class AGEGraphDB(CypherBackend):
 
         result = None
 
-        with self._fetch_cursor(
-            row_factory=age_row_factory(exec_stats, self._model_provider) if not raw_data else None
-        ) as cursor:
+        with self._fetch_cursor(row_factory=age_row_factory(exec_stats, self._model_provider) if not raw_data else None) as cursor:
             try:
                 if fetch_one:
                     row = cursor.execute(sql, params).fetchone()
@@ -1422,7 +1406,7 @@ class AGEGraphDB(CypherBackend):
             cursor.execute(SQLBuilder.set_search_path())
 
             aginfo = TypeInfo.fetch(connection, "agtype")
-            logger.trace(f"{aginfo=}")
+            logger.trace("aginfo={!r}", aginfo)
 
             if not aginfo:
                 raise RuntimeError("Missing agtype information!")

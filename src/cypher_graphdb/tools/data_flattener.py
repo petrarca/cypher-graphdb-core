@@ -47,9 +47,7 @@ class DataFlattener:
         if "label_" not in node_data:
             node_data["label_"] = item.get("label_", default_label)
 
-        return FlattenedNode(
-            node_data=node_data, relations=relations, source_gid=item.get("gid_"), source_label=node_data.get("label_")
-        )
+        return FlattenedNode(node_data=node_data, relations=relations, source_gid=item.get("gid_"), source_label=node_data.get("label_"))
 
     @classmethod
     def _extract_node_properties(cls, item: dict[str, Any]) -> dict[str, Any]:
@@ -99,9 +97,7 @@ class DataFlattener:
                     for relation_item in value:
                         if isinstance(relation_item, dict) and any(k.startswith("node:") for k in relation_item):
                             # Nested format: {gid_: ..., node:Label: {...}}
-                            relations.append(
-                                {"relation_key": relation_key, "data": relation_item, "format": "nested", "direction": direction}
-                            )
+                            relations.append({"relation_key": relation_key, "data": relation_item, "format": "nested", "direction": direction})
                         else:
                             # Explicit format: {target_gid: ..., target_label: ...}
                             relations.append(
@@ -115,13 +111,9 @@ class DataFlattener:
                 elif isinstance(value, dict):
                     # Check if nested format (contains node:) or explicit format
                     if any(k.startswith("node:") for k in value):
-                        relations.append(
-                            {"relation_key": relation_key, "data": value, "format": "nested", "direction": direction}
-                        )
+                        relations.append({"relation_key": relation_key, "data": value, "format": "nested", "direction": direction})
                     else:
-                        relations.append(
-                            {"relation_key": relation_key, "data": value, "format": "explicit", "direction": direction}
-                        )
+                        relations.append({"relation_key": relation_key, "data": value, "format": "explicit", "direction": direction})
 
         return relations
 

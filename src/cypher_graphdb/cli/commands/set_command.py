@@ -18,9 +18,7 @@ class SetCommand(BaseCommand):
     command_name = "set"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "set", tokens=["set"], position=CommandPosition.ANY, requires_backend=False
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("set", tokens=["set"], position=CommandPosition.ANY, requires_backend=False)
     completion = "variables"
 
     def execute(self, parsed_cmd: PromptParserCmd) -> bool:
@@ -43,9 +41,7 @@ class SetCommand(BaseCommand):
             if parsed_cmd.has_num_args(1) and parsed_cmd.args:
                 kwargs = {parsed_cmd.args[0]: parsed_cmd.input}
             else:
-                rich.print(
-                    "[red]Command 'set' can only assign one variable if part of piped command: set <varname>", file=sys.stderr
-                )
+                rich.print("[red]Command 'set' can only assign one variable if part of piped command: set <varname>", file=sys.stderr)
                 return False
 
         (varname,) = kwargs

@@ -16,9 +16,7 @@ class FetchEdgesCommand(BaseCommand):
     command_name = "fetch_edges"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "fetch_edges", tokens=["fetch edges"], object_type=GraphObjectType.EDGE
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("fetch_edges", tokens=["fetch edges"], object_type=GraphObjectType.EDGE)
     completion = "label_props"
 
     def __init__(self, runtime: CLIRuntime):

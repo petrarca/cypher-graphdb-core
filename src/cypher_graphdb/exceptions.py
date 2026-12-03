@@ -95,11 +95,7 @@ class PathLengthExceededError(Exception):
     def __init__(self, max_path_length: int | None, limit: int):
         self.max_path_length = max_path_length
         self.limit = limit
-        found = (
-            "an unbounded variable-length relationship"
-            if max_path_length is None
-            else f"a path of up to {max_path_length} relationships"
-        )
+        found = "an unbounded variable-length relationship" if max_path_length is None else f"a path of up to {max_path_length} relationships"
         hint = f"bound its variable-length relationships, e.g. [:REL*1..{limit}]"
         super().__init__(f"Query rejected: it has {found}, the limit is {limit}; {hint}")
 

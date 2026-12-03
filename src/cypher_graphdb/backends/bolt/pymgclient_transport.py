@@ -153,12 +153,8 @@ def _node(node: mgclient.Node, model_provider: ModelProvider | None) -> GraphNod
 
 def _edge(rel: mgclient.Relationship, model_provider: ModelProvider | None) -> GraphEdge:
     if model_provider is not None:
-        return model_provider.create_edge(
-            label=rel.type, start_id=rel.start_id, end_id=rel.end_id, props=_properties(rel.properties), id_=rel.id
-        )
-    return GraphEdge(
-        id_=rel.id, label_=rel.type, start_id_=rel.start_id, end_id_=rel.end_id, properties_=_properties(rel.properties)
-    )
+        return model_provider.create_edge(label=rel.type, start_id=rel.start_id, end_id=rel.end_id, props=_properties(rel.properties), id_=rel.id)
+    return GraphEdge(id_=rel.id, label_=rel.type, start_id_=rel.start_id, end_id_=rel.end_id, properties_=_properties(rel.properties))
 
 
 def _path(path: mgclient.Path, model_provider: ModelProvider | None) -> GraphPath:

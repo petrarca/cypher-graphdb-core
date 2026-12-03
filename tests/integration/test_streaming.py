@@ -85,9 +85,7 @@ class TestMemgraphStreaming:
     def test_stream_relationships(self, memgraph_with_data):
         """Test streaming of relationship data."""
         chunks = list(
-            memgraph_with_data.execute_cypher_stream(
-                "MATCH (p:Person)-[r:WORKS_FOR]->(c:Company) RETURN p, r, c ORDER BY p.name", chunk_size=2
-            )
+            memgraph_with_data.execute_cypher_stream("MATCH (p:Person)-[r:WORKS_FOR]->(c:Company) RETURN p, r, c ORDER BY p.name", chunk_size=2)
         )
 
         # Should get 2 chunks: 2, 1 relationships
@@ -106,11 +104,7 @@ class TestMemgraphStreaming:
 
     def test_stream_with_aggregation(self, memgraph_with_data):
         """Test streaming with aggregation queries."""
-        chunks = list(
-            memgraph_with_data.execute_cypher_stream(
-                "MATCH (p:Person) RETURN p.city, count(p) as count ORDER BY count DESC", chunk_size=2
-            )
-        )
+        chunks = list(memgraph_with_data.execute_cypher_stream("MATCH (p:Person) RETURN p.city, count(p) as count ORDER BY count DESC", chunk_size=2))
 
         # Should get 3 chunks: 2, 2, 1 cities
         assert len(chunks) == 3
@@ -183,9 +177,7 @@ class TestMemgraphStreaming:
 
     def test_stream_with_age_filter(self, memgraph_with_data):
         """Test streaming queries with age filtering."""
-        chunks = list(
-            memgraph_with_data.execute_cypher_stream("MATCH (p:Person) WHERE p.age >= 30 RETURN p ORDER BY p.name", chunk_size=2)
-        )
+        chunks = list(memgraph_with_data.execute_cypher_stream("MATCH (p:Person) WHERE p.age >= 30 RETURN p ORDER BY p.name", chunk_size=2))
 
         # Should get persons aged 30+: Alice (30), Charlie (35), Eve (32)
         total_rows = sum(len(chunk) for chunk in chunks)
@@ -193,11 +185,7 @@ class TestMemgraphStreaming:
 
     def test_stream_raw_data_mode(self, memgraph_with_data):
         """Test streaming with raw_data=True."""
-        chunks = list(
-            memgraph_with_data.execute_cypher_stream(
-                "MATCH (p:Person) RETURN p.name ORDER BY p.name LIMIT 3", chunk_size=2, raw_data=True
-            )
-        )
+        chunks = list(memgraph_with_data.execute_cypher_stream("MATCH (p:Person) RETURN p.name ORDER BY p.name LIMIT 3", chunk_size=2, raw_data=True))
 
         # Should get raw data without processing
         total_rows = sum(len(chunk) for chunk in chunks)
@@ -301,9 +289,7 @@ class TestAGEStreaming:
         """Test streaming queries with age filtering."""
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            chunks = list(
-                age_with_data.execute_cypher_stream("MATCH (p:Person) WHERE p.age >= 30 RETURN p ORDER BY p.name", chunk_size=2)
-            )
+            chunks = list(age_with_data.execute_cypher_stream("MATCH (p:Person) WHERE p.age >= 30 RETURN p ORDER BY p.name", chunk_size=2))
 
         # Should get persons aged 30+: Alice (30), Charlie (35), Eve (32)
         total_rows = sum(len(chunk) for chunk in chunks)

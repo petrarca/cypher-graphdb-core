@@ -257,13 +257,13 @@ class TabularImporter:
 
         try:
             return json.loads(raw)
-        except Exception:
+        except ValueError:
             # fallback legacy format (python literal) - removed later
             try:
                 import ast
 
                 return ast.literal_eval(raw)
-            except Exception:
+            except ValueError, TypeError, SyntaxError, MemoryError, RecursionError:
                 return None
 
 

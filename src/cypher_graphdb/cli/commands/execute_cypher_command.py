@@ -50,8 +50,7 @@ class ExecuteCypherCommand(BaseCommand):
             # Execute the cypher command with statistics to get QueryResult
             query_result = self.graphdb.execute_with_stats(parsed_cmd.cmd)
             result = query_result.data
-        # pylint: disable=W0718
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - CLI boundary: show the error, stay in the REPL
             rich.print(e)
             return False
 

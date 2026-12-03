@@ -59,20 +59,14 @@ class SQLBuilder:
 
     @classmethod
     def create_vlabel(cls, graph_name: str, vlabel: str) -> sql.Composed:
-        return sql.SQL("SELECT create_vlabel({graph_name}, {vlabel});").format(
-            graph_name=sql.Literal(graph_name), vlabel=sql.Literal(vlabel)
-        )
+        return sql.SQL("SELECT create_vlabel({graph_name}, {vlabel});").format(graph_name=sql.Literal(graph_name), vlabel=sql.Literal(vlabel))
 
     @classmethod
     def create_elabel(cls, graph_name: str, elabel: str) -> sql.Composed:
-        return sql.SQL("SELECT create_elabel({graph_name}, {elabel});").format(
-            graph_name=sql.Literal(graph_name), elabel=sql.Literal(elabel)
-        )
+        return sql.SQL("SELECT create_elabel({graph_name}, {elabel});").format(graph_name=sql.Literal(graph_name), elabel=sql.Literal(elabel))
 
     @classmethod
-    def create_cypher_sql(
-        cls, graph_name: str, cypher_query: ParsedCypherQuery, params: dict | None = None
-    ) -> tuple[sql.SQL, tuple | None]:
+    def create_cypher_sql(cls, graph_name: str, cypher_query: ParsedCypherQuery, params: dict | None = None) -> tuple[sql.SQL, tuple | None]:
         """Create SQL for executing a Cypher query via AGE.
 
         Args:
@@ -168,9 +162,7 @@ class SQLBuilder:
             :class:`PageSql` with ``page`` and ``count`` composables.
         """
         inner_sql, _ = cls.create_cypher_sql(graph_name, cypher_query, params)
-        page = sql.SQL("SELECT * FROM ({}) AS __page OFFSET {} LIMIT {}").format(
-            inner_sql, sql.Literal(offset), sql.Literal(limit)
-        )
+        page = sql.SQL("SELECT * FROM ({}) AS __page OFFSET {} LIMIT {}").format(inner_sql, sql.Literal(offset), sql.Literal(limit))
         count = sql.SQL("SELECT count(*) FROM ({}) AS __count").format(inner_sql)
         return PageSql(page=page, count=count)
 
@@ -209,9 +201,7 @@ class SQLBuilder:
     def get_label_tables(cls, graph_name: str) -> sql.Composed:
         """List all label tables in the graph schema via pg_class."""
         return sql.SQL(
-            "SELECT c.relname FROM pg_class c "
-            "JOIN pg_namespace n ON n.oid = c.relnamespace "
-            "WHERE n.nspname = {graph_name} AND c.relkind = 'r'"
+            "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = {graph_name} AND c.relkind = 'r'"
         ).format(graph_name=sql.Placeholder())
 
     @classmethod
@@ -275,11 +265,7 @@ class SQLBuilder:
 
         Returns a parameterised query with two bind positions: (graph_name, label_name).
         """
-        return sql.SQL(
-            "SELECT l.id FROM ag_catalog.ag_label l "
-            "JOIN ag_catalog.ag_graph g ON g.graphid = l.graph "
-            "WHERE g.name = %s AND l.name = %s"
-        )
+        return sql.SQL("SELECT l.id FROM ag_catalog.ag_label l JOIN ag_catalog.ag_graph g ON g.graphid = l.graph WHERE g.name = %s AND l.name = %s")
 
     @staticmethod
     def _prop_access(prop: str) -> sql.Composed:
@@ -306,9 +292,7 @@ class SQLBuilder:
         )
 
     @classmethod
-    def lookup_node_graphids_filtered_sql(
-        cls, graph_name: str, label: str, ref_props: Sequence[str], ref_values: set
-    ) -> sql.Composed:
+    def lookup_node_graphids_filtered_sql(cls, graph_name: str, label: str, ref_props: Sequence[str], ref_values: set) -> sql.Composed:
         """SQL to look up graphids for a specific set of (composite) property values.
 
         ``ref_props`` is the ordered list of key properties; ``ref_values`` is a

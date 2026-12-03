@@ -16,9 +16,7 @@ class LastResultOpCommand(BaseCommand):
     command_name = "last_result_op"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "last_result_op", tokens=["."], position=CommandPosition.ANY, requires_backend=False
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("last_result_op", tokens=["."], position=CommandPosition.ANY, requires_backend=False)
 
     def __init__(self, runtime: CLIRuntime):
         """Initialize command with CLI runtime."""

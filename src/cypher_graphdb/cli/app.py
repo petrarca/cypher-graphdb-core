@@ -379,9 +379,7 @@ class CypherGraphCLI(CLIRuntime):
         else:
             rich.print("[yellow]No input for system command!")
 
-    def _post_processing_cmd(
-        self, parsed_cmd: PromptParserCmd, result, set_last_result: bool = True, render_args=None, render_kwargs=None
-    ) -> bool:
+    def _post_processing_cmd(self, parsed_cmd: PromptParserCmd, result, set_last_result: bool = True, render_args=None, render_kwargs=None) -> bool:
         if result:
             parsed_cmd.output = result
 

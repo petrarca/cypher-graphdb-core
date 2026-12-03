@@ -40,8 +40,7 @@ class CommandRegistry:
         name = command_name or getattr(command_class, "command_name", None)
         if name is None:
             raise ValueError(
-                f"No command name available for {command_class.__name__}. "
-                f"Either provide command_name parameter or set command_name class attribute."
+                f"No command name available for {command_class.__name__}. Either provide command_name parameter or set command_name class attribute."
             )
 
         if name in self._commands:

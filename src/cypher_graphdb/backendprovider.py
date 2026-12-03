@@ -40,9 +40,7 @@ class BackendProvider(collections.abc.Collection):
     def check_and_resolve(self, backend_ref: CypherBackend | str, raise_error: Literal[True]) -> CypherBackend: ...
 
     @overload
-    def check_and_resolve(
-        self, backend_ref: CypherBackend | str, raise_error: Literal[False] = False
-    ) -> CypherBackend | None: ...
+    def check_and_resolve(self, backend_ref: CypherBackend | str, raise_error: Literal[False] = False) -> CypherBackend | None: ...
 
     def check_and_resolve(self, backend_ref: CypherBackend | str, raise_error: bool = False) -> CypherBackend | None:
         """Validate and resolve a backend reference to an instantiated backend.
@@ -139,18 +137,18 @@ class BackendProvider(collections.abc.Collection):
 
         # Load from the backend directory structure
         module_name = f"cypher_graphdb.backends.{name}"
-        logger.debug(f"Try to load backend module from {module_name}")
+        logger.debug("Try to load backend module from {}", module_name)
 
         try:
             module = importlib.import_module(module_name)
-            logger.debug(f"Backend module successfully loaded: {module}")
-            logger.debug(f"Module dir: {dir(module)}")
+            logger.debug("Backend module successfully loaded: {}", module)
+            logger.debug("Module dir: {}", dir(module))
             return True
         except ModuleNotFoundError as e:
-            logger.debug(f"Backend module not found in {module_name}: {e}")
+            logger.debug("Backend module not found in {}: {}", module_name, e)
             return False
-        except Exception as e:
-            logger.debug(f"Error loading backend module {module_name}: {e}")
+        except Exception as e:  # noqa: BLE001 - a backend that fails to import is reported as unavailable
+            logger.debug("Error loading backend module {}: {}", module_name, e)
             return False
 
     def __contains__(self, x: object) -> bool:
@@ -176,10 +174,7 @@ class BackendProvider(collections.abc.Collection):
         rationale (no sound way to type a read-only override of a writable
         base attribute).
         """
-        return {
-            name: utils.to_collection(backend) if isinstance(backend, CypherBackend) else backend
-            for name, backend in self._backends.items()
-        }
+        return {name: utils.to_collection(backend) if isinstance(backend, CypherBackend) else backend for name, backend in self._backends.items()}
 
 
 # pylint: disable=C0103

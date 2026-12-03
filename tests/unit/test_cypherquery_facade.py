@@ -60,13 +60,7 @@ def test_execute_with_stats_coerces_builder(cdb):
 
 
 def test_caller_params_merge_with_builder(cdb):
-    q = (
-        cdb.query()
-        .match("(p:Product)")
-        .where_eq("p.price", 150)
-        .where("p.name = $expected", expected=param("expected"))
-        .return_("p")
-    )
+    q = cdb.query().match("(p:Product)").where_eq("p.price", 150).where("p.name = $expected", expected=param("expected")).return_("p")
     cdb.execute(q, params={"expected": "Gizmo"})
 
     assert cdb._backend.last_params == {"_p0": 150, "expected": "Gizmo"}

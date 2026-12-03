@@ -16,9 +16,7 @@ class CreateNodeCommand(BaseCommand):
     command_name = "create_node"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "create_node", tokens=["create node"], object_type=GraphObjectType.NODE
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("create_node", tokens=["create node"], object_type=GraphObjectType.NODE)
     completion = {"type": "label_props", "complete_mandatory_props": True}
 
     def __init__(self, runtime: CLIRuntime):

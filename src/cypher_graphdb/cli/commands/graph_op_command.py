@@ -16,9 +16,7 @@ class GraphOpCommand(BaseCommand):
     command_name = "graph_op"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "graph_op", tokens=["_"], position=CommandPosition.ANY, requires_backend=False
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("graph_op", tokens=["_"], position=CommandPosition.ANY, requires_backend=False)
 
     def execute(self, parsed_cmd: PromptParserCmd) -> bool:
         """Execute the graph operation command.

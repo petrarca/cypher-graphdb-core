@@ -117,7 +117,7 @@ class SchemaGenerator:
         """
         result = GenerateResult()
 
-        logger.info(f"Loading models from: {models_path}")
+        logger.info("Loading models from: {}", models_path)
         try:
             all_schemas = self._load_schemas(models_path)
         except (FileNotFoundError, ValueError) as e:
@@ -132,7 +132,7 @@ class SchemaGenerator:
             result.add_error(error_msg)
             return result
 
-        logger.info(f"Loaded {len(all_schemas)} schema(s)")
+        logger.info("Loaded {} schema(s)", len(all_schemas))
 
         for json_schema in all_schemas:
             schema_type = json_schema.get("x-graph", {}).get("type", "UNKNOWN")
@@ -146,7 +146,7 @@ class SchemaGenerator:
             )
 
             if verbose:
-                logger.info(f"Collected schema: {schema_label} ({schema_type})")
+                logger.info("Collected schema: {} ({})", schema_label, schema_type)
 
         try:
             file_path = self._write_combined_schema_file(
@@ -154,7 +154,7 @@ class SchemaGenerator:
                 output_path=output_dir,
                 overwrite=overwrite,
             )
-            logger.info(f"Written combined schema file: {file_path}")
+            logger.info("Written combined schema file: {}", file_path)
         except (FileExistsError, OSError) as e:
             error_msg = f"Failed to write combined schema file: {e}"
             logger.error(error_msg)
@@ -194,5 +194,5 @@ class SchemaGenerator:
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(enriched_schema, f, indent=2, ensure_ascii=False)
 
-        logger.debug(f"Written enriched schema file: {file_path}")
+        logger.debug("Written enriched schema file: {}", file_path)
         return file_path

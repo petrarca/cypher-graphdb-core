@@ -19,9 +19,7 @@ class DumpParsedQueryCommand(BaseCommand):
     command_name = "dump_parsed_query"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "dump_parsed_query", tokens=["!", "!!"], position=CommandPosition.FIRST_OR_LAST
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("dump_parsed_query", tokens=["!", "!!"], position=CommandPosition.FIRST_OR_LAST)
 
     def __init__(self, runtime: CLIRuntime):
         """Initialize the dump parsed query command.

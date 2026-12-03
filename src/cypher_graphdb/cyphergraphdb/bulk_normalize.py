@@ -67,9 +67,7 @@ def normalize_nodes_input(
     if isinstance(first, dict):
         return _normalize_dict_nodes(cast("Sequence[dict[str, Any]]", rows), label)
 
-    raise TypeError(
-        f"bulk_create_nodes: 'rows' must be list[dict] or list[GraphNode], got element of type {type(first).__name__}"
-    )
+    raise TypeError(f"bulk_create_nodes: 'rows' must be list[dict] or list[GraphNode], got element of type {type(first).__name__}")
 
 
 def _normalize_typed_nodes(rows: Sequence[GraphNode], label: str | None) -> tuple[str, list[dict[str, Any]]]:
@@ -80,10 +78,7 @@ def _normalize_typed_nodes(rows: Sequence[GraphNode], label: str | None) -> tupl
             raise TypeError(f"bulk_create_nodes: rows[{i}] is {type(node).__name__}, expected GraphNode (cannot mix types)")
         node_label = _require_graph_info(node, "bulk_create_nodes").label_
         if node_label != derived:
-            raise ValueError(
-                f"bulk_create_nodes: all GraphNode instances must share the same label "
-                f"(rows[0]={derived!r}, rows[{i}]={node_label!r})"
-            )
+            raise ValueError(f"bulk_create_nodes: all GraphNode instances must share the same label (rows[0]={derived!r}, rows[{i}]={node_label!r})")
     if label is not None and label != derived:
         raise ValueError(f"bulk_create_nodes: explicit label {label!r} does not match instances' label {derived!r}")
     return derived, [node.flatten_properties() for node in rows]
@@ -143,15 +138,10 @@ def normalize_edges_input(
         return _normalize_typed_edges(cast("Sequence[GraphEdge]", edges), src_refs, dst_refs, label)
     if isinstance(first, dict):
         if src_refs is not None or dst_refs is not None:
-            raise ValueError(
-                "bulk_create_edges: 'src_refs' / 'dst_refs' must be None when 'edges' are dicts "
-                "(dicts carry 'src'/'dst' directly)"
-            )
+            raise ValueError("bulk_create_edges: 'src_refs' / 'dst_refs' must be None when 'edges' are dicts (dicts carry 'src'/'dst' directly)")
         return _normalize_dict_edges(cast("Sequence[dict[str, Any]]", edges), label)
 
-    raise TypeError(
-        f"bulk_create_edges: 'edges' must be list[dict] or list[GraphEdge], got element of type {type(first).__name__}"
-    )
+    raise TypeError(f"bulk_create_edges: 'edges' must be list[dict] or list[GraphEdge], got element of type {type(first).__name__}")
 
 
 def _normalize_typed_edges(
@@ -165,8 +155,7 @@ def _normalize_typed_edges(
         raise ValueError("bulk_create_edges: 'src_refs' and 'dst_refs' are required when 'edges' are GraphEdge instances")
     if len(src_refs) != len(edges) or len(dst_refs) != len(edges):
         raise ValueError(
-            f"bulk_create_edges: parallel lists must have equal length "
-            f"(edges={len(edges)}, src_refs={len(src_refs)}, dst_refs={len(dst_refs)})"
+            f"bulk_create_edges: parallel lists must have equal length (edges={len(edges)}, src_refs={len(src_refs)}, dst_refs={len(dst_refs)})"
         )
 
     derived = _require_graph_info(edges[0], "bulk_create_edges").label_
@@ -177,8 +166,7 @@ def _normalize_typed_edges(
         edge_label = _require_graph_info(edge_obj, "bulk_create_edges").label_
         if edge_label != derived:
             raise ValueError(
-                f"bulk_create_edges: all GraphEdge instances must share the same label "
-                f"(edges[0]={derived!r}, edges[{i}]={edge_label!r})"
+                f"bulk_create_edges: all GraphEdge instances must share the same label (edges[0]={derived!r}, edges[{i}]={edge_label!r})"
             )
         edge_dict: dict[str, Any] = {"src": src_refs[i], "dst": dst_refs[i]}
         edge_dict.update(edge_obj.flatten_properties())

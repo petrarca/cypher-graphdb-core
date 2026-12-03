@@ -337,9 +337,7 @@ class TestBulkDeleteEdges:
 
     @pytest.mark.parametrize("test_db", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
     def test_deletes_every_edge_between_each_pair(self, clean_db):
-        deleted = clean_db.bulk_delete_edges(
-            "WORKS_AT", src_refs=["p1", "p3"], dst_refs=["c1", "c2"], src_label="DPerson", dst_label="DCompany"
-        )
+        deleted = clean_db.bulk_delete_edges("WORKS_AT", src_refs=["p1", "p3"], dst_refs=["c1", "c2"], src_label="DPerson", dst_label="DCompany")
         clean_db.commit()
 
         assert deleted == 3  # both parallel p1->c1 edges and p3->c2
@@ -379,26 +377,10 @@ class TestBulkDeleteEdges:
 
     @pytest.mark.parametrize("test_db", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
     def test_unmatched_pairs_and_unknown_labels_delete_nothing(self, clean_db):
-        assert (
-            clean_db.bulk_delete_edges(
-                "WORKS_AT", src_refs=["nobody"], dst_refs=["c1"], src_label="DPerson", dst_label="DCompany"
-            )
-            == 0
-        )
-        assert (
-            clean_db.bulk_delete_edges("WORKS_AT", src_refs=["p2"], dst_refs=["c2"], src_label="DPerson", dst_label="DCompany")
-            == 0
-        )
-        assert (
-            clean_db.bulk_delete_edges(
-                "NO_SUCH_EDGE", src_refs=["p1"], dst_refs=["c1"], src_label="DPerson", dst_label="DCompany"
-            )
-            == 0
-        )
-        assert (
-            clean_db.bulk_delete_edges("WORKS_AT", src_refs=["p1"], dst_refs=["c1"], src_label="NoSuchNode", dst_label="DCompany")
-            == 0
-        )
+        assert clean_db.bulk_delete_edges("WORKS_AT", src_refs=["nobody"], dst_refs=["c1"], src_label="DPerson", dst_label="DCompany") == 0
+        assert clean_db.bulk_delete_edges("WORKS_AT", src_refs=["p2"], dst_refs=["c2"], src_label="DPerson", dst_label="DCompany") == 0
+        assert clean_db.bulk_delete_edges("NO_SUCH_EDGE", src_refs=["p1"], dst_refs=["c1"], src_label="DPerson", dst_label="DCompany") == 0
+        assert clean_db.bulk_delete_edges("WORKS_AT", src_refs=["p1"], dst_refs=["c1"], src_label="NoSuchNode", dst_label="DCompany") == 0
         assert clean_db.bulk_delete_edges("WORKS_AT", src_refs=[], dst_refs=[], src_label="DPerson", dst_label="DCompany") == 0
         clean_db.commit()
         assert len(self._pairs(clean_db, "WORKS_AT")) == 4
@@ -441,9 +423,7 @@ class TestBulkUpdateNodes:
 
     @pytest.mark.parametrize("test_db", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
     def test_sets_properties_on_matched_nodes(self, clean_db):
-        updated = clean_db.bulk_update_nodes(
-            "UNode", refs=["b"], properties=[{"rank": 7, "tag": 'q"uote\\ and\nnewline'}], ref_prop="sym"
-        )
+        updated = clean_db.bulk_update_nodes("UNode", refs=["b"], properties=[{"rank": 7, "tag": 'q"uote\\ and\nnewline'}], ref_prop="sym")
         clean_db.commit()
 
         assert updated == 1
@@ -451,9 +431,7 @@ class TestBulkUpdateNodes:
 
     @pytest.mark.parametrize("test_db", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
     def test_composite_key_scopes_the_update(self, clean_db):
-        updated = clean_db.bulk_update_nodes(
-            "UNode", refs=[("a", "s2")], properties=[{"rank": 3, "tag": "x"}], ref_prop=("sym", "src")
-        )
+        updated = clean_db.bulk_update_nodes("UNode", refs=[("a", "s2")], properties=[{"rank": 3, "tag": "x"}], ref_prop=("sym", "src"))
         clean_db.commit()
 
         assert updated == 1
@@ -648,9 +626,7 @@ class TestBulkCreateEdgesCompositeKey:
         clean_db.commit()
 
         assert count == 2
-        pairs = clean_db.execute(
-            "MATCH (a:CKFn)-[:FRIENDS_WITH]->(b:CKFn) RETURN a.source_key, b.source_key ORDER BY a.source_key"
-        )
+        pairs = clean_db.execute("MATCH (a:CKFn)-[:FRIENDS_WITH]->(b:CKFn) RETURN a.source_key, b.source_key ORDER BY a.source_key")
         assert [tuple(r) for r in pairs] == [("srcA", "srcA"), ("srcB", "srcB")]
 
     @pytest.mark.parametrize("test_db", ["memgraph_db", "neo4j_db", "age_db"], indirect=True)
@@ -1430,19 +1406,14 @@ class TestAgeBulkDeleteUsesIndexes:
         """A ``::text`` cast on the property access was a different expression: a full scan of the label table."""
         from cypher_graphdb.backends.age.agebulkwriter import _build_agtype_conditions
 
-        clean_db.bulk_create_nodes(
-            [{"id": f"i{i}", "source_key": "src" if i % 100 == 0 else f"s{i}"} for i in range(5000)], label="IdxNode"
-        )
+        clean_db.bulk_create_nodes([{"id": f"i{i}", "source_key": "src" if i % 100 == 0 else f"s{i}"} for i in range(5000)], label="IdxNode")
         clean_db.create_property_index("IdxNode", "source_key")
         clean_db.commit()
 
         where = _build_agtype_conditions({"source_key": value})
         # A small table may be cheaper to scan; the question is whether the index applies at all.
         clean_db.execute_sql("SELECT set_config('enable_seqscan', 'off', false)")
-        plan = " ".join(
-            str(row)
-            for row in clean_db.execute_sql(f'EXPLAIN SELECT count(*) FROM test_graph."IdxNode" WHERE {where}', raw_data=True)
-        )
+        plan = " ".join(str(row) for row in clean_db.execute_sql(f'EXPLAIN SELECT count(*) FROM test_graph."IdxNode" WHERE {where}', raw_data=True))
         clean_db.execute_sql("SELECT set_config('enable_seqscan', 'on', false)")
 
         assert "IdxNode_source_key" in plan, plan

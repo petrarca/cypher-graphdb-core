@@ -21,9 +21,7 @@ class GraphToTreeCommand(BaseCommand):
     command_name = "graph_to_tree"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "graph_to_tree", tokens=["tree"], position=CommandPosition.ANY, requires_backend=False
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("graph_to_tree", tokens=["tree"], position=CommandPosition.ANY, requires_backend=False)
 
     def __init__(self, runtime: CLIRuntime):
         """Initialize command with CLI runtime."""
@@ -56,9 +54,7 @@ class GraphToTreeCommand(BaseCommand):
             pass
 
         direction = (parsed_cmd.kwargs or {}).get("direction", config.DEFAULT_TREE_DIRECTION)
-        with_unbound_nodes = (parsed_cmd.kwargs or {}).get("with_unbound_nodes", True) or "with_unbound_nodes" in (
-            parsed_cmd.args or []
-        )
+        with_unbound_nodes = (parsed_cmd.kwargs or {}).get("with_unbound_nodes", True) or "with_unbound_nodes" in (parsed_cmd.args or [])
 
         parsed_cmd.output = gops.build_tree(graph, direction, with_unbound_nodes)
 

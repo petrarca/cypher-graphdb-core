@@ -79,7 +79,7 @@ class SearchMixin(_Host):
             (Neo4j, Memgraph, etc.).
         """
         assert self._backend
-        logger.debug(f"Search fts_query={fts_query} unnest_result={unnest_result}\ncypher_query={parsed_query.submitted_query}")
+        logger.debug("Search fts_query={} unnest_result={}\ncypher_query={}", fts_query, unnest_result, parsed_query.submitted_query)
 
         result, _ = self._backend.fulltext_search(
             parsed_query,

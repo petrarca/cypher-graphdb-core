@@ -37,12 +37,7 @@ class TestBuilderCreateMergeSet:
     # dialect handling is a separate concern (not yet implemented).
     @pytest.mark.parametrize("clean_db", ["memgraph_db"], indirect=True)
     def test_merge_with_on_create_set(self, clean_db):
-        q = (
-            CypherQuery()
-            .merge("(p:Product {key: $key})", key="prod-1")
-            .on_create_set("p.name = $name", name="Gadget")
-            .return_("p.name")
-        )
+        q = CypherQuery().merge("(p:Product {key: $key})", key="prod-1").on_create_set("p.name = $name", name="Gadget").return_("p.name")
         result = clean_db.execute(q, unnest_result="rc")
         assert result == "Gadget"
 

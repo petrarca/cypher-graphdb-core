@@ -16,9 +16,7 @@ class AddGraphCommand(BaseCommand):
     command_name = "add_graph"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "add_graph", tokens=["add"], position=CommandPosition.ANY, requires_backend=False
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("add_graph", tokens=["add"], position=CommandPosition.ANY, requires_backend=False)
 
     def __init__(self, runtime: CLIRuntime):
         """Initialize the add to graph command.

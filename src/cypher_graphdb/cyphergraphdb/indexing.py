@@ -117,11 +117,7 @@ class IndexingMixin(_Host):
         Returns:
             Set of (label, property) pairs.
         """
-        return {
-            (idx.label, prop)
-            for idx in self.list_indexes()
-            if idx.object_type == object_type and (prop := idx.lookup_property) is not None
-        }
+        return {(idx.label, prop) for idx in self.list_indexes() if idx.object_type == object_type and (prop := idx.lookup_property) is not None}
 
     def bulk_delete_nodes(self, label: str, filters: Mapping[str, FilterValue], batch_size: int | None = None) -> int:
         """Delete all nodes of a label matching property filters, cascading to edges.

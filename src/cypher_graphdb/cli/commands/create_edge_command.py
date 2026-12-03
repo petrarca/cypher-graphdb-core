@@ -18,9 +18,7 @@ class CreateEdgeCommand(BaseCommand):
     command_name = "create_edge"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "create_edge", tokens=["create edge"], object_type=GraphObjectType.EDGE
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("create_edge", tokens=["create edge"], object_type=GraphObjectType.EDGE)
     completion = {"type": "label_props", "complete_mandatory_props": True}
 
     def __init__(self, runtime: CLIRuntime):

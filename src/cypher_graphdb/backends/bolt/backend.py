@@ -118,7 +118,7 @@ class BoltBackend(CypherBackend):
             try:
                 self._connection.close()
                 logger.debug("Disconnected from {}", self.name)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - closing a broken connection must not raise
                 logger.error("Error disconnecting from {}: {}", self.name, e)
             finally:
                 self._connection = None
@@ -167,11 +167,7 @@ class BoltBackend(CypherBackend):
         match capability:
             case BackendCapability.LABEL_FUNCTION:
                 return "labels({$node})[0]"  # use with .format(node_var)
-            case (
-                BackendCapability.SUPPORT_MULTIPLE_LABELS
-                | BackendCapability.STREAMING_SUPPORT
-                | BackendCapability.PAGINATION_SUPPORT
-            ):
+            case BackendCapability.SUPPORT_MULTIPLE_LABELS | BackendCapability.STREAMING_SUPPORT | BackendCapability.PAGINATION_SUPPORT:
                 return True
             case BackendCapability.EXACT_COUNT:
                 return False  # an arbitrary query is not cheaply counted: pages probe limit + 1 for has_more
@@ -293,7 +289,7 @@ class BoltBackend(CypherBackend):
         """
         try:
             result, _ = self._execute_query(query, raw_data=True)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - statistics are best-effort; transports raise different types
             logger.error("Failed to get label statistics: {}", e)
             return []
         return [

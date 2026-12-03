@@ -59,9 +59,7 @@ class MemgraphDB(BoltBackend):
     def _run_index_ddl(self, statement: str) -> None:
         """Index DDL needs the storage to itself: it fails inside a transaction and beside one, so it is refused first."""
         if self._conn.in_transaction:
-            raise TransactionOpenError(
-                f"Memgraph cannot run '{statement}' while the connection has a transaction open: commit or roll back first"
-            )
+            raise TransactionOpenError(f"Memgraph cannot run '{statement}' while the connection has a transaction open: commit or roll back first")
         self._run_implicit(statement)
 
     def list_indexes(self, include_internal: bool = False) -> list[IndexInfo]:  # noqa: ARG002 -- all of Memgraph's are user-created

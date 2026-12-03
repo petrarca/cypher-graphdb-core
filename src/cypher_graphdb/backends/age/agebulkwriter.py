@@ -48,10 +48,7 @@ def _build_agtype_conditions(filters: Mapping[str, FilterValue], alias: str | No
     prefix = f"{alias}." if alias else ""
     conditions = []
     for key, value in filters.items():
-        literals = [
-            f"{SQLLiteral(json.dumps(v, ensure_ascii=False)).as_string(None)}::ag_catalog.agtype"
-            for v in filter_values(key, value)
-        ]
+        literals = [f"{SQLLiteral(json.dumps(v, ensure_ascii=False)).as_string(None)}::ag_catalog.agtype" for v in filter_values(key, value)]
         prop = SQLLiteral(json.dumps(key)).as_string(None)
         access = f"ag_catalog.agtype_access_operator(VARIADIC ARRAY[{prefix}properties, {prop}::ag_catalog.agtype])"
         conditions.append(f"{access} = {literals[0]}" if isinstance(value, str) else f"{access} IN ({', '.join(literals)})")
@@ -275,12 +272,7 @@ class AGEBulkWriter:
         Returns:
             Total number of edges deleted.
         """
-        if (
-            not edges
-            or not self._label_exists(label, "e")
-            or not self._label_exists(src_label)
-            or not self._label_exists(dst_label)
-        ):
+        if not edges or not self._label_exists(label, "e") or not self._label_exists(src_label) or not self._label_exists(dst_label):
             return 0
 
         src_props = as_ref_props(src_ref_prop)
@@ -346,10 +338,7 @@ class AGEBulkWriter:
                 for elabel in edge_labels:
                     cursor.execute(
                         SQL(
-                            "DELETE FROM {egraph}.{etable} e "
-                            "USING {vgraph}.{vtable} n "
-                            "WHERE (e.start_id = n.id OR e.end_id = n.id) "
-                            "AND {cond}"
+                            "DELETE FROM {egraph}.{etable} e USING {vgraph}.{vtable} n WHERE (e.start_id = n.id OR e.end_id = n.id) AND {cond}"
                         ).format(
                             egraph=Identifier(self._graph_name),
                             etable=Identifier(elabel),
@@ -418,9 +407,7 @@ class AGEBulkWriter:
         # predicate instead of an anti-join against a missing table.
         no_edge_pred: SQL | Composed
         if edge_label in edge_labels:
-            no_edge_pred = SQL(
-                "NOT EXISTS (SELECT 1 FROM {egraph}.{eref} ref WHERE ref.{refcol} OPERATOR(ag_catalog.=) n.id)"
-            ).format(
+            no_edge_pred = SQL("NOT EXISTS (SELECT 1 FROM {egraph}.{eref} ref WHERE ref.{refcol} OPERATOR(ag_catalog.=) n.id)").format(
                 egraph=Identifier(self._graph_name),
                 eref=Identifier(edge_label),
                 refcol=SQL(ref_col),
@@ -677,9 +664,7 @@ class AGEBulkWriter:
             for k in keys_to_drop:
                 del self._graphid_cache[k]
 
-    def _build_graphid_index(
-        self, label: str, ref_props: Sequence[str], ref_values: set[tuple] | None = None
-    ) -> dict[tuple, int]:
+    def _build_graphid_index(self, label: str, ref_props: Sequence[str], ref_values: set[tuple] | None = None) -> dict[tuple, int]:
         """Load a {ref_key_tuple: graphid} mapping for nodes of a label.
 
         ``ref_props`` is the ordered key: one property for a simple key, several

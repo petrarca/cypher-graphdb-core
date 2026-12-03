@@ -372,9 +372,7 @@ class CommandLineCompleter(Completer):
             # sentinel: caller treats a falsy yielded value as "no mandatory props"
             yield None
 
-    def _complete_from_list(
-        self, document: Document, config: ListProviderConfig, add_space: bool = False
-    ) -> Generator[Completion]:
+    def _complete_from_list(self, document: Document, config: ListProviderConfig, add_space: bool = False) -> Generator[Completion]:
         def select_items(items):
             for item in items:
                 if item.startswith(word):
@@ -395,11 +393,7 @@ class CommandLineCompleter(Completer):
 
     def _resolve_props(self, word: str, config: LabelPropsCompleterConfig) -> dict[str, FieldInfo] | None:
         def filter_props(props):
-            return {
-                name: prop_info
-                for name, prop_info in props.items()
-                if name.startswith(word) and name not in (config.parse_result.kwargs or {})
-            }
+            return {name: prop_info for name, prop_info in props.items() if name.startswith(word) and name not in (config.parse_result.kwargs or {})}
 
         def props_from_models():
             model_provider = self._providers.model_provider

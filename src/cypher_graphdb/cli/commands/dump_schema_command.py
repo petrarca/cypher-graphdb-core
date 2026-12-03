@@ -57,6 +57,4 @@ class DumpSchemaCommand(BaseCommand):
 
         render_kwargs = {"key_name": "Schema Property", "value_name": "Value"}
 
-        return self._post_processing_cmd(
-            parsed_cmd, utils.to_collection(modelinfo.graph_schema.model_dump()), render_kwargs=render_kwargs
-        )
+        return self._post_processing_cmd(parsed_cmd, utils.to_collection(modelinfo.graph_schema.model_dump()), render_kwargs=render_kwargs)

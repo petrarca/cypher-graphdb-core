@@ -27,8 +27,7 @@ class DumpIndexesCommand(BaseCommand):
 
         indexes = self.graphdb.db.list_indexes(include_internal=include_internal)
         result = [
-            (idx.label, idx.index_type.value, ", ".join(idx.property_names) if idx.property_names else "*", idx.index_name or "")
-            for idx in indexes
+            (idx.label, idx.index_type.value, ", ".join(idx.property_names) if idx.property_names else "*", idx.index_name or "") for idx in indexes
         ]
 
         return self._post_processing_cmd(

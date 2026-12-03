@@ -75,7 +75,7 @@ def _parse_uri_format(uri: str) -> dict[str, Any]:
     """
     try:
         parsed = urlparse(uri)
-    except Exception as exc:
+    except ValueError as exc:
         raise ValueError(f"Invalid URI format: {uri}") from exc
 
     params: dict[str, Any] = {}

@@ -24,14 +24,7 @@ def escape_string_inner(v: str) -> str:
 
     Order matters: backslashes must be escaped before other characters.
     """
-    return (
-        v.replace("\\", "\\\\")
-        .replace('"', '\\"')
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-        .replace("\t", "\\t")
-        .replace("\0", "")
-    )
+    return v.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t").replace("\0", "")
 
 
 def escape_value(v: object) -> str:

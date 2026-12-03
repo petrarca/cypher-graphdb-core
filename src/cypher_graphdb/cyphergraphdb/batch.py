@@ -149,11 +149,7 @@ class BatchMixin(_Host):
         updated_pairs = []
         for i, (edge, node) in enumerate(linked_pairs):
             if results and i < len(results):
-                result = (
-                    results[i]
-                    if isinstance(results[i], (list, tuple))
-                    else (results[i].get("node_id"), results[i].get("edge_id"))
-                )
+                result = results[i] if isinstance(results[i], (list, tuple)) else (results[i].get("node_id"), results[i].get("edge_id"))
                 node.id_ = result[0]
                 edge.id_ = result[1]
                 edge.start_id_ = parent_node.id_

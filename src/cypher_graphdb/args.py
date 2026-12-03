@@ -100,9 +100,7 @@ def create_main_app() -> typer.Typer:
         ] = None,
         json_format: Annotated[bool, typer.Option("--json", "-j", help="Render output in JSON format.")] = False,
         table_format: Annotated[bool, typer.Option("--table", "-t", help="Render output as a table.")] = False,
-        execute: Annotated[
-            str | None, typer.Option("--execute", "-e", help="Execute given command, might be split with ';'")
-        ] = None,
+        execute: Annotated[str | None, typer.Option("--execute", "-e", help="Execute given command, might be split with ';'")] = None,
         file: Annotated[str | None, typer.Option("--file", "-f", help="Execute commands by given file.")] = None,
         backend: Annotated[
             str | None,
@@ -120,9 +118,7 @@ def create_main_app() -> typer.Typer:
             bool,
             typer.Option("--read-only", "-r", help="Connect in read-only mode (prevents data modifications)."),
         ] = False,
-        log_level: Annotated[
-            str | None, typer.Option("--log-level", "-l", help="Log level (INFO, DEBUG, TRACE, ...) [default: INFO]")
-        ] = None,
+        log_level: Annotated[str | None, typer.Option("--log-level", "-l", help="Log level (INFO, DEBUG, TRACE, ...) [default: INFO]")] = None,
         yes: Annotated[
             bool,
             typer.Option("--yes", "-y", help="Automatically confirm all operations."),

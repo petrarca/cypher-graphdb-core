@@ -46,6 +46,5 @@ def assert_connection_allowed(cinfo: str | None) -> None:
     """Raise :class:`ConnectionGuardError` if the installed guard rejects ``cinfo``."""
     if _guard is not None and not _guard(cinfo):
         raise ConnectionGuardError(
-            f"Refusing to connect to graph backend '{cinfo}': "
-            f"rejected by the installed connection guard (see install_connection_guard)."
+            f"Refusing to connect to graph backend '{cinfo}': rejected by the installed connection guard (see install_connection_guard)."
         )

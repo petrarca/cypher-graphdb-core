@@ -59,9 +59,7 @@ class BoltTransport(ABC):
     def close(self) -> None: ...
 
     @abstractmethod
-    def row_factory(
-        self, exec_stats: ExecStatistics, model_provider: ModelProvider | None
-    ) -> Callable[[Sequence[Any]], tuple]: ...
+    def row_factory(self, exec_stats: ExecStatistics, model_provider: ModelProvider | None) -> Callable[[Sequence[Any]], tuple]: ...
 
 
 def open_transport(

@@ -20,9 +20,7 @@ class CreateLinkedNodeCommand(BaseCommand):
     command_name = "create_linked_node"
 
     # For command line parsing
-    command_map_entry = BaseCommand.create_command_map_entry(
-        "create_linked_node", tokens=["create linked node"], object_type=GraphObjectType.NODE
-    )
+    command_map_entry = BaseCommand.create_command_map_entry("create_linked_node", tokens=["create linked node"], object_type=GraphObjectType.NODE)
     completion = {"type": "label_props", "complete_mandatory_props": True, "extra_props": ["from_|to_", "edge_label_"]}
 
     def __init__(self, runtime: CLIRuntime):

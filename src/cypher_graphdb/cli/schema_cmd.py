@@ -192,6 +192,6 @@ def _run_schema_generation(models: Path, output: Path, verbose: bool, overwrite:
             overwrite=overwrite,
         )
         _display_generation_results(result, output, verbose)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - CLI boundary: report and exit 1
         console.print(f"[red]Error: {e}[/red]")
         raise typer.Exit(1) from e

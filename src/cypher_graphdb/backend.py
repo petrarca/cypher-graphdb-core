@@ -258,7 +258,7 @@ class CypherBackend(abc.ABC):
             return False
         try:
             return self._check_connection()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - a health probe: any failure means not connected
             logger.debug("check_connection probe failed: {}", e)
             return False
 
@@ -318,9 +318,7 @@ class CypherBackend(abc.ABC):
         if self._read_only and parsed_query.has_updating_clause():
             from .exceptions import ReadOnlyModeError
 
-            raise ReadOnlyModeError(
-                f"Write operation not allowed in read-only mode. Query contains updating clause: {parsed_query.parsed_query}"
-            )
+            raise ReadOnlyModeError(f"Write operation not allowed in read-only mode. Query contains updating clause: {parsed_query.parsed_query}")
 
     @abc.abstractmethod
     def execute_cypher(
@@ -722,9 +720,7 @@ class CypherBackend(abc.ABC):
         result, _ = self.execute_cypher(parsed, params=params or None)
         count = result[0][0] if result else 0
         if count > 0:
-            delete_cypher = (
-                f"MATCH (n:{label}) {where_parts} OPTIONAL MATCH (n){arrow}() WITH n, r WHERE r IS NULL DETACH DELETE n"
-            )
+            delete_cypher = f"MATCH (n:{label}) {where_parts} OPTIONAL MATCH (n){arrow}() WITH n, r WHERE r IS NULL DETACH DELETE n"
             parsed = self.parse_cypher(delete_cypher)
             self.execute_cypher(parsed, params=params or None)
         return count

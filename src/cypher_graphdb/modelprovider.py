@@ -464,9 +464,7 @@ class ModelProvider(collections.abc.Collection):
 
         return cls(id_=id_, label_=label, start_id_=start_id, end_id_=end_id, properties_=properties, **field_values)
 
-    def find(
-        self, label: str, case_insenstive: bool = True, graph_objectype: GraphObjectType | None = None
-    ) -> dict[str, GraphModelInfo]:
+    def find(self, label: str, case_insenstive: bool = True, graph_objectype: GraphObjectType | None = None) -> dict[str, GraphModelInfo]:
         """Find models with labels starting with the given prefix.
 
         Args:
@@ -670,13 +668,13 @@ class ModelProvider(collections.abc.Collection):
         Returns:
             Tuple of (success, dict mapping file_path to list of model labels)
         """
-        logger.debug(f"Loading all model files from directory: {path}")
+        logger.debug("Loading all model files from directory: {}", path)
 
         # If directory has __init__.py, try loading as a package first
         init_file = os.path.join(path, "__init__.py")
         if os.path.exists(init_file):
             package_name = os.path.basename(path)
-            logger.debug(f"Found __init__.py, loading as package: {package_name}")
+            logger.debug("Found __init__.py, loading as package: {}", package_name)
             success, newly_loaded = self._load_as_package(path, package_name)
             if success and newly_loaded:
                 # Package loaded successfully and registered models
@@ -691,7 +689,7 @@ class ModelProvider(collections.abc.Collection):
         py_files = sorted([f for f in os.listdir(path) if f.endswith(".py") and not f.startswith("__")])
 
         if not py_files:
-            logger.debug(f"No Python files found in directory {path}")
+            logger.debug("No Python files found in directory {}", path)
             return (False, {})
 
         file_to_models: dict[str, list[str]] = {}
@@ -706,10 +704,10 @@ class ModelProvider(collections.abc.Collection):
                     file_to_models[file_path] = newly_loaded
 
         if loaded_count == 0:
-            logger.debug(f"No modules could be loaded from directory {path}")
+            logger.debug("No modules could be loaded from directory {}", path)
             return (False, {})
 
-        logger.debug(f"Successfully loaded {loaded_count} module(s) from {path}")
+        logger.debug("Successfully loaded {} module(s) from {}", loaded_count, path)
         return (True, file_to_models)
 
     def _update_source_and_collect(self, file_to_models: dict[str, list[str]]) -> list[GraphModelInfo]:
@@ -769,8 +767,8 @@ class ModelProvider(collections.abc.Collection):
         if not module_name and not path:
             return None
 
-        logger.debug(f"Try to load model {module_name=}, {path=}")
-        logger.trace(f"cwd={os.getcwd()}")
+        logger.debug("Try to load model module_name={!r}, path={!r}", module_name, path)
+        logger.trace("cwd={}", os.getcwd())
 
         # Build path from module name if not provided
         if not path and module_name:
@@ -806,7 +804,7 @@ class ModelProvider(collections.abc.Collection):
     def _load_models_from_file_or_dir(self, path: str, module_name: str | None, abs_path: str) -> dict[str, list[str]]:
         """Load models from a single file or a directory, keyed by absolute source path."""
         if os.path.isfile(path):
-            logger.debug(f"Loading single model file: {path}")
+            logger.debug("Loading single model file: {}", path)
             mod_name = module_name or (utils.split_path(path))[1]
             success, newly_loaded = self._load_single_file(path, mod_name)
             if success and newly_loaded:
@@ -879,9 +877,7 @@ class ModelProvider(collections.abc.Collection):
     def model_dump(self, context: Any = None) -> dict[str, Any]:
         """Export all model info as a serializable dictionary."""
         model_names = self.sort_model_names(self._models.keys())
-        return {
-            model_name: utils.to_collection(self._models[model_name].model_dump(context=context)) for model_name in model_names
-        }
+        return {model_name: utils.to_collection(self._models[model_name].model_dump(context=context)) for model_name in model_names}
 
     def disable(self):
         """Disable model resolution, falling back to default types."""
@@ -915,7 +911,7 @@ class ModelProvider(collections.abc.Collection):
         try:
             return DisplayConfig(**display_data)
         except (TypeError, ValueError) as e:
-            logger.warning(f"Failed to parse display config: {e}")
+            logger.warning("Failed to parse display config: {}", e)
             return None
 
     def _extract_x_graph_metadata(self, schema: dict[str, Any]) -> tuple[str, str, list[GraphRelationInfo], Any]:
@@ -952,7 +948,7 @@ class ModelProvider(collections.abc.Collection):
                 try:
                     relations.append(GraphRelationInfo(**rel_data))
                 except (TypeError, ValueError) as e:
-                    logger.warning(f"Failed to parse relation {rel_data}: {e}")
+                    logger.warning("Failed to parse relation {}: {}", rel_data, e)
 
         # Extract display config
         display = self._parse_display_config(x_graph.get("display"))
@@ -978,8 +974,7 @@ class ModelProvider(collections.abc.Collection):
             from json_schema_to_pydantic import create_model
         except ImportError as e:
             raise ImportError(
-                "json-schema-to-pydantic is required for loading models from JSON schemas. "
-                "Install it with: pip install json-schema-to-pydantic"
+                "json-schema-to-pydantic is required for loading models from JSON schemas. Install it with: pip install json-schema-to-pydantic"
             ) from e
 
         # Remove x-graph extension before passing to create_model
@@ -1077,7 +1072,7 @@ class ModelProvider(collections.abc.Collection):
             if replace_existing:
                 removed_count = self.clear_models_by_source(None)
                 if removed_count > 0:
-                    logger.debug(f"Removed {removed_count} existing schema-based model(s)")
+                    logger.debug("Removed {} existing schema-based model(s)", removed_count)
 
             loaded_models: list[GraphModelInfo] = []
 
@@ -1091,7 +1086,7 @@ class ModelProvider(collections.abc.Collection):
                     # with already-registered types (e.g. metadata types
                     # pre-registered in every pool), so log at debug level.
                     if existing := self.get(label):
-                        logger.debug(f"Model '{label}' already registered, skipping. Source: {existing.source}")
+                        logger.debug("Model '{}' already registered, skipping. Source: {}", label, existing.source)
                         continue
 
                     # Create typed Pydantic model class
@@ -1120,11 +1115,11 @@ class ModelProvider(collections.abc.Collection):
                     self.register(model_info)
                     loaded_models.append(model_info)
 
-                    logger.debug(f"Successfully loaded {graph_type} model '{label}' from schema")
+                    logger.debug("Successfully loaded {} model '{}' from schema", graph_type, label)
 
                 except (ValueError, ImportError) as e:  # Specific exceptions from schema loading
                     schema_title = schema.get("title", "unknown")
-                    logger.error(f"Failed to load schema '{schema_title}': {e}")
+                    logger.error("Failed to load schema '{}': {}", schema_title, e)
                     # Continue processing other schemas
                     continue
 
@@ -1133,7 +1128,7 @@ class ModelProvider(collections.abc.Collection):
                 sorted_labels = self.sort_model_names([mi.label_ for mi in loaded_models])
                 loaded_models = [next(mi for mi in loaded_models if mi.label_ == label) for label in sorted_labels]
 
-            logger.info(f"Loaded {len(loaded_models)} model(s) from JSON schemas")
+            logger.info("Loaded {} model(s) from JSON schemas", len(loaded_models))
             return loaded_models
 
     def __contains__(self, x: object) -> bool:

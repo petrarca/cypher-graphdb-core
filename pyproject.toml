@@ -68,6 +68,7 @@ dev = [
     "mypy>=1.18.0",
     "pytest",
     "pytest-cov",
+    "import-linter",
     "pre-commit",
     "setuptools-scm",
 ]
@@ -90,8 +91,12 @@ local_scheme = "node-and-date"
 
 [tool.ruff]
 extend-exclude = ["src/cypher_graphdb/cypher"]
-line-length = 130
+line-length = 150
 unsafe-fixes = true
+# No target-version: ruff takes it from requires-python (>=3.14).
+
+[tool.ruff.format]
+quote-style = "double"
 
 [tool.ruff.lint]
 ignore = ["SIM108"]  # Ignore ternary operator suggestions for readability
@@ -139,3 +144,55 @@ omit = [
     # omit anything in a .local directory anywhere
     "*/src/cypher_graphdb/cypher/*",
     ]
+
+# Architecture contracts, run by tests/unit/test_layering.py (see AGENTS.md,
+# "Packaging: the core/CLI split"). Every top-level unit of the package is named
+# here, either as core (source) or as an allowed CLI entry point; the test fails
+# on a unit that is neither.
+[tool.importlinter]
+root_package = "cypher_graphdb"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "The core never imports the terminal-UI stack or openpyxl"
+type = "forbidden"
+# CLI entry points, allowed to import the CLI stack: cypher_graphdb.cli,
+# cypher_graphdb.args, cypher_graphdb.main, cypher_graphdb.__main__.
+source_modules = [
+    "cypher_graphdb._extras",
+    "cypher_graphdb.backend",
+    "cypher_graphdb.backendprovider",
+    "cypher_graphdb.backends",
+    "cypher_graphdb.bulk_refs",
+    "cypher_graphdb.cardinality",
+    "cypher_graphdb.command_reader",
+    "cypher_graphdb.config",
+    "cypher_graphdb.connection_guard",
+    "cypher_graphdb.cypher",
+    "cypher_graphdb.cypherbuilder",
+    "cypher_graphdb.cyphergraphdb",
+    "cypher_graphdb.cypherjson",
+    "cypher_graphdb.cypherparser",
+    "cypher_graphdb.cypherquery",
+    "cypher_graphdb.dbpool",
+    "cypher_graphdb.display",
+    "cypher_graphdb.exceptions",
+    "cypher_graphdb.formatprovider",
+    "cypher_graphdb.graphops",
+    "cypher_graphdb.modelinfo",
+    "cypher_graphdb.modelprovider",
+    "cypher_graphdb.modelrelations",
+    "cypher_graphdb.models",
+    "cypher_graphdb.options",
+    "cypher_graphdb.schema",
+    "cypher_graphdb.settings",
+    "cypher_graphdb.statistics",
+    "cypher_graphdb.tools",
+    "cypher_graphdb.utils",
+]
+forbidden_modules = ["rich", "typer", "prompt_toolkit", "art", "lark", "openpyxl"]
+# [excel] is optional: tools/ loads these two lazily, only for an Excel format.
+ignore_imports = [
+    "cypher_graphdb.tools.excel_importer -> openpyxl",
+    "cypher_graphdb.tools.excel_exporter -> openpyxl",
+]

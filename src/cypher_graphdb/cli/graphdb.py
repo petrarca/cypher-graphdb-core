@@ -101,8 +101,7 @@ class CLIGraphDB(GraphDBProvider):
                 autocommit=self._autocommit,
                 read_only=read_only,
             )
-        # pylint: disable=W0718
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - CLI boundary: report the failure, stay in the REPL
             rich.print("[red]Conection failed")
             rich.print(f"[red]{e.args[0]}")
 
@@ -127,9 +126,7 @@ class CLIGraphDB(GraphDBProvider):
         assert self.db
         return self.db.execute(cyper_cmd, unnest_result=False)
 
-    def execute_with_stats(
-        self, cyper_cmd: str, *, fetch_one: bool = False, raw_data: bool = False, unnest_result: bool | str = False
-    ):
+    def execute_with_stats(self, cyper_cmd: str, *, fetch_one: bool = False, raw_data: bool = False, unnest_result: bool | str = False):
         """Execute Cypher command and return QueryResult with statistics.
 
         Delegates to the underlying CypherGraphDB instance's execute_with_stats method.
@@ -150,9 +147,7 @@ class CLIGraphDB(GraphDBProvider):
         assert self.db
         return self.db.execute_sql(sql_str, unnest_result=False)
 
-    def execute_sql_with_stats(
-        self, sql_str: str, *, fetch_one: bool = False, raw_data: bool = False, unnest_result: bool | str = False
-    ):
+    def execute_sql_with_stats(self, sql_str: str, *, fetch_one: bool = False, raw_data: bool = False, unnest_result: bool | str = False):
         """Execute SQL command and return QueryResult with SQL statistics.
 
         Delegates to the underlying CypherGraphDB instance's execute_sql_with_stats method.
